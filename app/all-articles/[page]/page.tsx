@@ -1,18 +1,9 @@
 import { notFound, redirect } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
 import ArticleCard from "@/components/articleCard";
 import EmptyState from "@/components/emptyState";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import PaginationControls from "@/components/paginationControls";
 import { parsePageParam } from "@/lib/pagination";
 import { authedQuery, requireAccessToken } from "@/lib/server/session";
 import { ARTICLES_QUERY, mapArticleToSearchItem } from "@/services/graphql/articles";
@@ -28,112 +19,6 @@ async function fetchArticles(page: number, accessToken: string) {
     withCommentCount: true,
   });
   return data.articles;
-}
-
-function PaginationControls({
-  currentPage,
-  totalPages,
-}: Readonly<{
-  currentPage: number;
-  totalPages: number;
-}>) {
-  const t = useTranslations("archive");
-
-  const getPaginationItems = () => {
-    const items = [];
-    const maxVisible = 5;
-    const halfWindow = Math.floor(maxVisible / 2);
-
-    let startPage = Math.max(0, currentPage - halfWindow);
-    const endPage = Math.min(totalPages - 1, startPage + maxVisible - 1);
-
-    if (endPage - startPage < maxVisible - 1) {
-      startPage = Math.max(0, endPage - maxVisible + 1);
-    }
-
-    if (startPage > 0) {
-      items.push(
-        <PaginationItem key="first">
-          <PaginationLink href="/all-articles/1">1</PaginationLink>
-        </PaginationItem>,
-      );
-      if (startPage > 1) {
-        items.push(
-          <PaginationItem key="ellipsis-start">
-            <PaginationEllipsis label={t("morePages")} />
-          </PaginationItem>,
-        );
-      }
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      items.push(
-        <PaginationItem key={i}>
-          <PaginationLink
-            href={`/all-articles/${i + 1}`}
-            isActive={i === currentPage}
-          >
-            {i + 1}
-          </PaginationLink>
-        </PaginationItem>,
-      );
-    }
-
-    if (endPage < totalPages - 1) {
-      if (endPage < totalPages - 2) {
-        items.push(
-          <PaginationItem key="ellipsis-end">
-            <PaginationEllipsis label={t("morePages")} />
-          </PaginationItem>,
-        );
-      }
-      items.push(
-        <PaginationItem key="last">
-          <PaginationLink href={`/all-articles/${totalPages}`}>
-            {totalPages}
-          </PaginationLink>
-        </PaginationItem>,
-      );
-    }
-
-    return items;
-  };
-
-  return (
-    <Pagination className="mt-8" aria-label={t("pagination")}>
-      <PaginationContent>
-        <PaginationItem>
-          <PaginationPrevious
-            label={t("previous")}
-            href={currentPage > 0 ? `/all-articles/${currentPage}` : undefined}
-            className={
-              currentPage === 0
-                ? "pointer-events-none opacity-50"
-                : "cursor-pointer"
-            }
-          />
-        </PaginationItem>
-
-        {getPaginationItems()}
-
-        <PaginationItem>
-          <PaginationNext
-            label={t("next")}
-            href={
-              currentPage < totalPages - 1
-                ? `/all-articles/${currentPage + 2}`
-                : undefined
-            }
-            className={
-              currentPage === totalPages - 1
-                ? "pointer-events-none opacity-50"
-                : "cursor-pointer"
-            }
-          />
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
-  );
 }
 
 export default async function AllArticlesPage({
@@ -176,7 +61,15 @@ export default async function AllArticlesPage({
             ))}
           </div>
 
-          {data.totalPages > 1 ? <PaginationControls currentPage={page} totalPages={data.totalPages} /> : null}
+          {data.totalPages > 1 ? (
+            <PaginationControls
+              className="mt-8"
+              currentPage={page}
+              totalPages={data.totalPages}
+              hrefFor={(pageNumber) => `/all-articles/${pageNumber}`}
+              label={t("pagination")}
+            />
+          ) : null}
         </>
       )}
     </div>

@@ -14,13 +14,13 @@ export default function LanguageSwitcher({ className }: Readonly<{ className?: s
 
   return (
     <fieldset
-      aria-label={t("label")}
       className={cn(
         "inline-flex items-center text-sm",
         isPending && "opacity-60",
         className,
       )}
     >
+      <legend className="sr-only">{t("label")}</legend>
       {locales.map((locale, index) => {
         const isActive = locale === activeLocale;
         return [

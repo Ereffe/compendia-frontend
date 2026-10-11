@@ -46,7 +46,7 @@ describe("ArticleSearchModal", () => {
         searchArticles.mockResolvedValue({ items: [article("9", "Directed graphs", "Ewa")], total: 2 });
 
         renderWithIntl(<ArticleSearchModal articles={[]} />, { locale: "en" });
-        await user.click(screen.getByRole("button", { name: "Open article search" }));
+        await user.click(screen.getByRole("button", { name: "Search article titles and content" }));
         await user.type(await screen.findByPlaceholderText("Search articles…"), "graphs");
 
         expect(await screen.findByText("2 results")).toBeInTheDocument();
@@ -60,7 +60,7 @@ describe("ArticleSearchModal", () => {
         const user = userEvent.setup();
 
         renderWithIntl(<ArticleSearchModal articles={newest} />);
-        await user.click(screen.getByRole("button", { name: "Otwórz wyszukiwarkę artykułów" }));
+        await user.click(screen.getByRole("button", { name: "Szukaj w tytułach i treści artykułów" }));
 
         expect(await screen.findByRole("link", { name: /Optymalizacja SQL/i })).toHaveAttribute("href", "/articles/1");
         expect(screen.getByRole("link", { name: /Listy wiązane/i })).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe("ArticleSearchModal", () => {
         searchArticles.mockResolvedValue({ items: [article("9", "Grafy skierowane", "Ewa")], total: 1 });
 
         renderWithIntl(<ArticleSearchModal articles={newest} />);
-        await user.click(screen.getByRole("button", { name: "Otwórz wyszukiwarkę artykułów" }));
+        await user.click(screen.getByRole("button", { name: "Szukaj w tytułach i treści artykułów" }));
         await user.type(await screen.findByPlaceholderText("Szukaj artykułów…"), "grafy");
 
         expect(await screen.findByRole("link", { name: /Grafy skierowane/i })).toHaveAttribute("href", "/articles/9");
@@ -86,7 +86,7 @@ describe("ArticleSearchModal", () => {
         searchArticles.mockResolvedValue({ items: [], total: 0 });
 
         renderWithIntl(<ArticleSearchModal articles={newest} />);
-        await user.click(screen.getByRole("button", { name: "Otwórz wyszukiwarkę artykułów" }));
+        await user.click(screen.getByRole("button", { name: "Szukaj w tytułach i treści artykułów" }));
         await user.type(await screen.findByPlaceholderText("Szukaj artykułów…"), "programowanie funkcyjne");
 
         expect(await screen.findByText("Nie znaleziono artykułów dla tego zapytania.")).toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("ArticleSearchModal", () => {
         searchArticles.mockRejectedValue(new Error("network"));
 
         renderWithIntl(<ArticleSearchModal articles={newest} />);
-        await user.click(screen.getByRole("button", { name: "Otwórz wyszukiwarkę artykułów" }));
+        await user.click(screen.getByRole("button", { name: "Szukaj w tytułach i treści artykułów" }));
         await user.type(await screen.findByPlaceholderText("Szukaj artykułów…"), "sql");
 
         expect(await screen.findByText("Wyszukiwanie nie powiodło się. Spróbuj ponownie.")).toBeInTheDocument();

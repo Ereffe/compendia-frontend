@@ -82,7 +82,6 @@ export default function ArticleSearchModal({ articles }: Readonly<ArticleSearchM
         type="button"
         onClick={() => setOpen(true)}
         className="flex h-10 w-full items-center gap-2.5 rounded-md border border-input bg-card px-3 text-left text-sm text-muted-foreground transition-colors hover:border-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={t("openLabel")}
       >
         <Search className="size-4 shrink-0" aria-hidden />
         <span className="truncate">{t("buttonLabel")}</span>

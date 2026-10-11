@@ -12,7 +12,6 @@ const addComment = vi.fn();
 const rateComment = vi.fn();
 const editComment = vi.fn();
 const deleteComment = vi.fn();
-const loadComments = vi.fn();
 
 type SessionState = { status: "authenticated" | "unauthenticated" | "loading"; data: { user: { id: string } } | null };
 const signedIn: SessionState = { status: "authenticated", data: { user: { id: "u-me" } } };
@@ -23,7 +22,6 @@ vi.mock("@/app/actions/comments", () => ({
     rateCommentAction: (...args: unknown[]) => rateComment(...args),
     editCommentAction: (...args: unknown[]) => editComment(...args),
     deleteCommentAction: (...args: unknown[]) => deleteComment(...args),
-    loadCommentsAction: (...args: unknown[]) => loadComments(...args),
 }));
 
 vi.mock("next-auth/react", () => ({
@@ -70,7 +68,7 @@ describe("ArticleComments", () => {
             },
         });
 
-        renderWithIntl(<ArticleComments articleId="a1" initialComments={initialComments} />);
+        renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={initialComments} />);
 
         expect(screen.getByText("2 komentarze")).toBeInTheDocument();
         expect(screen.getByText("Pierwszy komentarz")).toBeInTheDocument();
@@ -94,6 +92,7 @@ describe("ArticleComments", () => {
     it("links each author's avatar and name to their profile", () => {
         const { container } = renderWithIntl(
             <ArticleComments
+                sort="newest"
                 articleId="a1"
                 initialComments={[
                     initialComments[0],
@@ -115,64 +114,52 @@ describe("ArticleComments", () => {
     it("disables commenting when there is no active session", async () => {
         sessionState = { status: "unauthenticated", data: null };
 
-        renderWithIntl(<ArticleComments articleId="a1" initialComments={initialComments} />);
+        renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={initialComments} />);
 
         expect(screen.getByPlaceholderText("Zaloguj się, aby napisać komentarz")).toBeDisabled();
         expect(screen.getByText("Musisz być zalogowany, aby komentować.")).toBeInTheDocument();
     });
 
-    it("loads the next page and attaches replies to parents that arrive later", async () => {
+    it("counts every page, shows the sort links and the pagination, and counts a new comment", async () => {
         const user = userEvent.setup();
-        const orphanReply: CommentItem = {
-            id: "c5",
-            content: "Odpowiedź na starszy",
-            datePosted: "2026-05-06T14:00:00.000Z",
-            user: { id: "u2", name: "Olek" },
-            rating: { positive: 0, negative: 0 },
-            myVote: null,
-            parentCommentId: "c4",
-        };
-        const older: CommentItem = {
-            id: "c4",
-            content: "Starszy komentarz",
-            datePosted: "2026-05-01T12:00:00.000Z",
-            user: { id: "u1", name: "Ala" },
-            rating: { positive: 0, negative: 0 },
-            myVote: null,
-        };
-        loadComments.mockResolvedValue({ ok: true, data: { comments: [older], totalElements: 25 } });
+        addComment.mockResolvedValue({
+            ok: true,
+            data: {
+                id: "c3",
+                content: "Nowy komentarz",
+                datePosted: "2026-05-07T12:00:00.000Z",
+                user: { id: "u-me", name: "Ja" },
+                rating: { positive: 0, negative: 0 }, myVote: null,
+                parentCommentId: null,
+            },
+        });
 
         renderWithIntl(
-            <ArticleComments articleId="Abc123" initialComments={[...initialComments, orphanReply]} totalCount={25} />,
+            <ArticleComments
+                sort="top"
+                articleId="Abc123"
+                initialComments={initialComments}
+                totalCount={25}
+                pagination={<nav aria-label="Strony komentarzy" />}
+            />,
         );
 
         expect(screen.getByText("25 komentarzy")).toBeInTheDocument();
-        expect(screen.getByText("Wyświetlono 3 z 25 komentarzy.")).toBeInTheDocument();
-        expect(screen.getByText("Odpowiedź na starszy")).toBeInTheDocument();
+        expect(screen.getByRole("navigation", { name: "Strony komentarzy" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Najlepsze" })).toHaveAttribute("aria-current", "true");
+        expect(screen.getByRole("link", { name: "Najstarsze" })).toHaveAttribute("href", "/articles/Abc123?comments=oldest");
 
-        await user.click(screen.getByRole("button", { name: "Pokaż więcej komentarzy" }));
+        await user.type(screen.getByRole("textbox", { name: "Komentarze" }), "Nowy komentarz");
+        await user.click(screen.getByRole("button", { name: "Dodaj komentarz" }));
 
-        expect(loadComments).toHaveBeenCalledWith("Abc123", 1);
-        expect(await screen.findByText("Starszy komentarz")).toBeInTheDocument();
-        expect(screen.queryByText("Odpowiedź na starszy")).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Pokaż więcej komentarzy" })).not.toBeInTheDocument();
-    });
-
-    it("shows an error when the next page can't be loaded", async () => {
-        const user = userEvent.setup();
-        loadComments.mockResolvedValue({ ok: false, error: "loadCommentsFailed" });
-
-        renderWithIntl(<ArticleComments articleId="Abc123" initialComments={initialComments} totalCount={25} />);
-        await user.click(screen.getByRole("button", { name: "Pokaż więcej komentarzy" }));
-
-        expect(await screen.findByRole("alert")).toHaveTextContent("Nie udało się wczytać kolejnych komentarzy.");
+        expect(await screen.findByText("26 komentarzy")).toBeInTheDocument();
     });
 
     it("rolls back the vote when the server rejects it", async () => {
         const user = userEvent.setup();
         rateComment.mockResolvedValue({ ok: false, error: "rateCommentFailed" });
 
-        renderWithIntl(<ArticleComments articleId="a1" initialComments={initialComments} />);
+        renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={initialComments} />);
 
         await user.click(screen.getByRole("button", { name: "Głos pozytywny (2)" }));
 
@@ -186,7 +173,7 @@ describe("ArticleComments", () => {
         rateComment.mockResolvedValue({ ok: true, data: null });
         const voted = initialComments.map((comment) => (comment.id === "c1" ? { ...comment, myVote: true } : comment));
 
-        renderWithIntl(<ArticleComments articleId="a1" initialComments={voted} />);
+        renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={voted} />);
 
         const upvote = screen.getByRole("button", { name: "Głos pozytywny (2)" });
         expect(upvote).toHaveAttribute("aria-pressed", "true");
@@ -200,7 +187,7 @@ describe("ArticleComments", () => {
         const user = userEvent.setup();
         rateComment.mockReturnValue(new Promise(() => {}));
 
-        renderWithIntl(<ArticleComments articleId="a1" initialComments={initialComments} />);
+        renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={initialComments} />);
 
         const upvote = screen.getByRole("button", { name: "Głos pozytywny (2)" });
         await user.click(upvote);
@@ -223,7 +210,7 @@ describe("ArticleComments", () => {
         ];
 
         it("shows edit and delete only on the signed-in user's comments", () => {
-            renderWithIntl(<ArticleComments articleId="a1" initialComments={withOwnComment} />);
+            renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={withOwnComment} />);
 
             expect(screen.getAllByRole("button", { name: "Edytuj" })).toHaveLength(1);
             expect(screen.getAllByRole("button", { name: "Usuń" })).toHaveLength(1);
@@ -231,7 +218,7 @@ describe("ArticleComments", () => {
 
         it("hides them when signed out", () => {
             sessionState = { status: "unauthenticated", data: null };
-            renderWithIntl(<ArticleComments articleId="a1" initialComments={withOwnComment} />);
+            renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={withOwnComment} />);
 
             expect(screen.queryByRole("button", { name: "Edytuj" })).not.toBeInTheDocument();
         });
@@ -243,7 +230,7 @@ describe("ArticleComments", () => {
                 data: { id: "c9", content: "Poprawiony komentarz", editedAt: "2026-05-09T12:00:00.000Z" },
             });
 
-            renderWithIntl(<ArticleComments articleId="a1" initialComments={withOwnComment} />);
+            renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={withOwnComment} />);
 
             await user.click(screen.getByRole("button", { name: "Edytuj" }));
             const editor = screen.getByRole("textbox", { name: "Edytuj komentarz" });
@@ -264,7 +251,7 @@ describe("ArticleComments", () => {
             const user = userEvent.setup();
             editComment.mockResolvedValue({ ok: false, error: "forbidden" });
 
-            renderWithIntl(<ArticleComments articleId="a1" initialComments={withOwnComment} />);
+            renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={withOwnComment} />);
 
             await user.click(screen.getByRole("button", { name: "Edytuj" }));
             await user.type(screen.getByRole("textbox", { name: "Edytuj komentarz" }), "!");
@@ -278,7 +265,7 @@ describe("ArticleComments", () => {
             const user = userEvent.setup();
             deleteComment.mockResolvedValue({ ok: true, data: null });
 
-            renderWithIntl(<ArticleComments articleId="a1" initialComments={withOwnComment} totalCount={3} />);
+            renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={withOwnComment} totalCount={3} />);
             expect(screen.getByText("3 komentarze")).toBeInTheDocument();
 
             await user.click(screen.getByRole("button", { name: "Usuń" }));
@@ -300,7 +287,7 @@ describe("ArticleComments", () => {
             const user = userEvent.setup();
             deleteComment.mockResolvedValue({ ok: false, error: "deleteCommentFailed" });
 
-            renderWithIntl(<ArticleComments articleId="a1" initialComments={withOwnComment} />);
+            renderWithIntl(<ArticleComments sort="newest" articleId="a1" initialComments={withOwnComment} />);
 
             await user.click(screen.getByRole("button", { name: "Usuń" }));
             await user.click(screen.getByRole("button", { name: "Usuń komentarz" }));

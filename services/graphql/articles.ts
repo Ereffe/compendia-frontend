@@ -56,7 +56,13 @@ export const ARTICLES_QUERY = graphql(`
 `);
 
 export const ARTICLE_QUERY = graphql(`
-    query Article($id: String!, $commentsPage: Int!, $commentsSize: Int!) {
+    query Article(
+        $id: String!
+        $commentsPage: Int!
+        $commentsSize: Int!
+        $commentsSortBy: String!
+        $commentsAscending: Boolean!
+    ) {
         article(id: $id) {
             id
             title
@@ -68,7 +74,7 @@ export const ARTICLE_QUERY = graphql(`
                 negative
             }
             myVote
-            comments(page: $commentsPage, size: $commentsSize, sortBy: "datePosted", ascending: false) {
+            comments(page: $commentsPage, size: $commentsSize, sortBy: $commentsSortBy, ascending: $commentsAscending) {
                 content {
                     id
                     content

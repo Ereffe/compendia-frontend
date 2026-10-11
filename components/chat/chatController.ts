@@ -8,10 +8,18 @@ export const chatSessionId = (userId: string, otherId: string) => [userId, other
 
 export const lastMessage = (conversation: ChatConversation) => conversation.messages.at(-1);
 
-const lastActivity = (conversation: ChatConversation) => lastMessage(conversation)?.dateSent ?? "~";
+const lastActivity = (conversation: ChatConversation) => {
+  const dateSent = lastMessage(conversation)?.dateSent;
+  return dateSent ? Date.parse(dateSent) : Number.POSITIVE_INFINITY;
+};
 
 export const sortByLastMessage = (conversations: ChatConversation[]) =>
-  [...conversations].sort((a, b) => lastActivity(b).localeCompare(lastActivity(a)));
+  [...conversations].sort((a, b) => {
+    const left = lastActivity(a);
+    const right = lastActivity(b);
+    if (left === right) return 0;
+    return left < right ? 1 : -1;
+  });
 
 export const openConversation = (conversations: ChatConversation[], currentUserId: string, partner: ChatPartner) => {
   const sessionId = chatSessionId(currentUserId, partner.id);

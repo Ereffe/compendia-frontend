@@ -12,7 +12,10 @@
     "unknownAuthor": "Nieznany autor",
     "close": "Zamknij",
     "loading": "Wczytywanie…",
-    "showAllArticles": "Pokaż wszystkie artykuły"
+    "showAllArticles": "Pokaż wszystkie artykuły",
+    "previous": "Poprzednia",
+    "next": "Następna",
+    "morePages": "Więcej stron"
   },
   "header": {
     "allArticles": "Wszystkie artykuły",
@@ -54,7 +57,8 @@
     "messageLabel": "Treść wiadomości",
     "placeholder": "Napisz wiadomość…",
     "send": "Wyślij",
-    "newConversation": "Nowa rozmowa"
+    "newConversation": "Nowa rozmowa",
+    "empty": "Nie masz jeszcze rozmów. Kliknij „Nowa rozmowa”, znajdź autora i napisz do niego."
   },
   "language": {
     "label": "Język",
@@ -354,9 +358,6 @@
     "description": "Wszystkie artykuły na platformie, od najnowszego.",
     "pageOf": "Strona {page} z {total}",
     "empty": "Brak artykułów do wyświetlenia",
-    "previous": "Poprzednia",
-    "next": "Następna",
-    "morePages": "Więcej stron",
     "pagination": "Paginacja",
     "createFirst": "Utwórz pierwszy artykuł"
   },
@@ -402,9 +403,6 @@
     "reply": "Odpowiedz",
     "cancel": "Anuluj",
     "edited": "edytowano",
-    "shownOf": "Wyświetlono {shown} z {total} komentarzy.",
-    "loadMore": "Pokaż więcej komentarzy",
-    "loadingMore": "Wczytywanie…",
     "hideReplies": "Ukryj odpowiedzi",
     "noReplies": "Brak odpowiedzi",
     "showReplies": "{count, plural, one {Pokaż # odpowiedź} other {Pokaż # odpowiedzi}}",
@@ -420,10 +418,16 @@
     "deleteDescription": "{replies, plural, =0 {Komentarz zostanie trwale usunięty.} one {Komentarz zostanie trwale usunięty razem z # odpowiedzią.} other {Komentarz zostanie trwale usunięty razem z # odpowiedziami.}}",
     "deleteConfirm": "Usuń komentarz",
     "deleting": "Usuwanie…",
-    "counter": "{count}/{max}"
+    "counter": "{count}/{max}",
+    "sortLabel": "Sortuj komentarze",
+    "sorts": {
+      "newest": "Najnowsze",
+      "oldest": "Najstarsze",
+      "top": "Najlepsze"
+    },
+    "pagination": "Strony komentarzy"
   },
   "search": {
-    "openLabel": "Otwórz wyszukiwarkę artykułów",
     "buttonLabel": "Szukaj w tytułach i treści artykułów",
     "example": "np. optymalizacja SQL, planowanie procesów, listy wiązane",
     "title": "Wyszukiwanie artykułów",
@@ -532,7 +536,6 @@
   },
   "graph": {
     "title": "Graf cytowań",
-    "figure": "Rys. 1.",
     "papers": "{count, plural, one {# praca} few {# prace} many {# prac} other {# pracy}}",
     "links": "{count, plural, one {# cytowanie} few {# cytowania} many {# cytowań} other {# cytowania}}",
     "reference": "Źródło",
@@ -596,7 +599,6 @@
     "voteRequiresLogin": "Musisz być zalogowany, aby głosować.",
     "emptyComment": "Komentarz nie może być pusty.",
     "commentTooLong": "Komentarz może mieć najwyżej 2000 znaków.",
-    "loadCommentsFailed": "Nie udało się wczytać kolejnych komentarzy.",
     "addCommentFailed": "Nie udało się dodać komentarza.",
     "rateCommentFailed": "Nie udało się ocenić komentarza.",
     "missingTitleOrContent": "Uzupełnij tytuł i treść.",

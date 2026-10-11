@@ -89,11 +89,12 @@ export default function Header() {
               type="button"
               className="-mr-2 rounded-md p-2 text-foreground transition-colors hover:bg-accent md:hidden"
               aria-label={t("openMenu")}
+              aria-controls={menuOpen ? "mobile-menu" : undefined}
             >
               <Menu className="size-5" />
             </button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-[min(20rem,85vw)] gap-0" closeLabel={tCommon("close")}>
+          <SheetContent id="mobile-menu" side="right" className="w-[min(20rem,85vw)] gap-0" closeLabel={tCommon("close")}>
             <SheetHeader className="border-b border-border">
               <SheetTitle className="font-serif text-xl font-medium">Compendia</SheetTitle>
               <SheetDescription className={cn(!userName && "sr-only")}>{userName ?? t("menu")}</SheetDescription>

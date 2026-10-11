@@ -12,7 +12,10 @@
     "unknownAuthor": "Unknown author",
     "close": "Close",
     "loading": "Loading…",
-    "showAllArticles": "Show all articles"
+    "showAllArticles": "Show all articles",
+    "previous": "Previous",
+    "next": "Next",
+    "morePages": "More pages"
   },
   "header": {
     "allArticles": "All articles",
@@ -54,7 +57,8 @@
     "messageLabel": "Message",
     "placeholder": "Write a message…",
     "send": "Send",
-    "newConversation": "New conversation"
+    "newConversation": "New conversation",
+    "empty": "You have no conversations yet. Click “New conversation”, find an author and write to them."
   },
   "language": {
     "label": "Language",
@@ -354,9 +358,6 @@
     "description": "Every article on the platform, newest first.",
     "pageOf": "Page {page} of {total}",
     "empty": "No articles to display",
-    "previous": "Previous",
-    "next": "Next",
-    "morePages": "More pages",
     "pagination": "Pagination",
     "createFirst": "Create the first article"
   },
@@ -402,9 +403,6 @@
     "reply": "Reply",
     "cancel": "Cancel",
     "edited": "edited",
-    "shownOf": "Showing {shown} of {total} comments.",
-    "loadMore": "Show more comments",
-    "loadingMore": "Loading…",
     "hideReplies": "Hide replies",
     "noReplies": "No replies",
     "showReplies": "{count, plural, one {Show # reply} other {Show # replies}}",
@@ -420,10 +418,16 @@
     "deleteDescription": "{replies, plural, =0 {The comment will be deleted permanently.} one {The comment and # reply will be deleted permanently.} other {The comment and # replies will be deleted permanently.}}",
     "deleteConfirm": "Delete comment",
     "deleting": "Deleting…",
-    "counter": "{count}/{max}"
+    "counter": "{count}/{max}",
+    "sortLabel": "Sort comments",
+    "sorts": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "top": "Top"
+    },
+    "pagination": "Comment pages"
   },
   "search": {
-    "openLabel": "Open article search",
     "buttonLabel": "Search article titles and content",
     "example": "e.g. SQL optimization, process scheduling, linked lists",
     "title": "Article search",
@@ -532,7 +536,6 @@
   },
   "graph": {
     "title": "Citation graph",
-    "figure": "Fig. 1.",
     "papers": "{count, plural, one {# paper} other {# papers}}",
     "links": "{count, plural, one {# citation} other {# citations}}",
     "reference": "Reference",
@@ -596,7 +599,6 @@
     "voteRequiresLogin": "You need to be signed in to vote.",
     "emptyComment": "A comment cannot be empty.",
     "commentTooLong": "A comment can be at most 2000 characters long.",
-    "loadCommentsFailed": "Couldn't load more comments.",
     "addCommentFailed": "Could not add the comment.",
     "rateCommentFailed": "Could not rate the comment.",
     "missingTitleOrContent": "Fill in the title and content.",

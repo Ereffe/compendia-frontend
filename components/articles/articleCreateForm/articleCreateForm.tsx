@@ -280,9 +280,9 @@ export default function ArticleCreateForm({ initialScientific = false, article, 
         </div>
 
         <div className="flex items-end justify-between gap-3 px-5 pb-2 pt-7 sm:px-10">
-          <label htmlFor="content" className={fieldLabel}>
+          <span id="content-label" className={fieldLabel}>
             {scientific ? t("create.scientificContentLabel") : t("create.contentLabel")}
-          </label>
+          </span>
           <ImageInsertButton disabled={isSubmitting || editorLocked} onFiles={(files) => void handleImageFiles(files)} />
         </div>
         <div className="relative px-5 sm:px-10">
@@ -307,6 +307,7 @@ export default function ArticleCreateForm({ initialScientific = false, article, 
               }}
               textareaProps={{
                 id: "content",
+                "aria-labelledby": "content-label",
                 placeholder: t("create.contentPlaceholder"),
                 "aria-describedby": "content-images-hint",
                 onPaste: (event) => takeImageFiles(event, event.clipboardData.files),

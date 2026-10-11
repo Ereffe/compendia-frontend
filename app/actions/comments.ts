@@ -3,14 +3,12 @@
 import { unstable_rethrow } from "next/navigation";
 
 import { toErrorKey } from "@/lib/graphqlErrors";
-import { addCommentSchema, articleIdSchema, commentIdSchema, editCommentSchema } from "@/lib/schemas";
+import { addCommentSchema, commentIdSchema, editCommentSchema } from "@/lib/schemas";
 import { parseInput } from "@/lib/validation";
 import { type Vote, voteSchema } from "@/lib/votes";
-import { authedMutate, authedQuery, getAccessToken } from "@/lib/server/session";
-import { COMMENTS_PAGE_SIZE } from "@/services/graphql/articles";
+import { authedMutate, getAccessToken } from "@/lib/server/session";
 import {
     ADD_COMMENT_MUTATION,
-    ARTICLE_COMMENTS_QUERY,
     DELETE_COMMENT_MUTATION,
     EDIT_COMMENT_MUTATION,
     mapGraphqlCommentToCommentItem,
@@ -38,31 +36,6 @@ export async function addCommentAction(
         unstable_rethrow(error);
         console.error("addCommentAction failed:", error);
         return { ok: false, error: toErrorKey(error, "addCommentFailed") };
-    }
-}
-
-export async function loadCommentsAction(
-    articleId: string,
-    page: number,
-): Promise<ActionResult<{ comments: CommentItem[]; totalElements: number }>> {
-    const accessToken = await getAccessToken();
-    if (!accessToken) return { ok: false, error: "notSignedIn" };
-    if (!articleIdSchema.safeParse(articleId).success) return { ok: false, error: "notFound" };
-    if (!Number.isInteger(page) || page < 1) return { ok: false, error: "loadCommentsFailed" };
-
-    try {
-        const data = await authedQuery(accessToken, ARTICLE_COMMENTS_QUERY, { articleId, page, size: COMMENTS_PAGE_SIZE });
-        return {
-            ok: true,
-            data: {
-                comments: data.comments.content.map(mapGraphqlCommentToCommentItem),
-                totalElements: data.comments.totalElements,
-            },
-        };
-    } catch (error) {
-        unstable_rethrow(error);
-        console.error("loadCommentsAction failed:", error);
-        return { ok: false, error: toErrorKey(error, "loadCommentsFailed") };
     }
 }
 

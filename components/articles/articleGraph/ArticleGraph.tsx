@@ -403,7 +403,6 @@ function GraphCaption({
     return (
         <figcaption className="flex flex-wrap items-baseline gap-x-5 gap-y-1.5 border-t border-border px-4 py-3 text-sm text-muted-foreground sm:px-6">
             <span>
-                <span className="font-serif italic text-foreground">{t("figure")}</span>{" "}
                 {t("papers", { count: stats.papers })}, {t("links", { count: stats.links })}.
                 {depthLimited ? ` ${t("depthLimited", { depth: shownDepth })}` : null}
                 {hidden > 0 ? ` ${t("hiddenPapers", { count: hidden })}.` : null}
@@ -509,8 +508,9 @@ function NodeDetails({
 function TextTabs({ label, hint, children }: Readonly<{ label: string; hint?: string; children: ReactNode }>) {
     return (
         <div className="flex items-baseline gap-3" title={hint}>
-            <span className="text-sm text-muted-foreground">{label}</span>
-            <fieldset aria-label={label} className="flex min-w-0 items-baseline gap-3">
+            <span aria-hidden className="text-sm text-muted-foreground">{label}</span>
+            <fieldset className="flex min-w-0 items-baseline gap-3">
+                <legend className="sr-only">{label}</legend>
                 {children}
             </fieldset>
         </div>

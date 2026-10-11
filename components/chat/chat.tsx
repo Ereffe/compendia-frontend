@@ -75,6 +75,9 @@ export default function Chat({ currentUserId, partner }: ChatProps) {
             </Link>
           </Button>
         </div>
+        {conversations.length === 0 ? (
+          <p className="px-6 py-12 text-center text-sm leading-6 text-muted-foreground">{t("empty")}</p>
+        ) : null}
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {sortByLastMessage(conversations).map((conversation) => {
             const message = lastMessage(conversation);
@@ -183,7 +186,9 @@ export default function Chat({ currentUserId, partner }: ChatProps) {
           </form>
         </section>
       ) : (
-        <p className="m-auto hidden px-6 text-center text-sm text-muted-foreground md:block">{t("selectConversation")}</p>
+        <p className="m-auto hidden px-6 text-center text-sm text-muted-foreground md:block">
+          {conversations.length > 0 ? t("selectConversation") : null}
+        </p>
       )}
     </div>
   );
