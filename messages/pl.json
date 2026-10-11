@@ -18,6 +18,7 @@
     "allArticles": "Wszystkie artykuły",
     "createArticle": "Stwórz artykuł",
     "users": "Użytkownicy",
+    "chat": "Wiadomości",
     "menu": "Menu",
     "openMenu": "Otwórz menu",
     "navigation": "Nawigacja",
@@ -38,7 +39,22 @@
     "accountSettings": "Ustawienia konta",
     "createFirst": "Utwórz pierwszy artykuł",
     "showAll": "Pokaż wszystkich autorów",
-    "noOwnArticles": "Nie masz jeszcze opublikowanych artykułów."
+    "noOwnArticles": "Nie masz jeszcze opublikowanych artykułów.",
+    "sendMessage": "Napisz wiadomość"
+  },
+  "chat": {
+    "title": "Wiadomości",
+    "preview": "Podgląd z przykładowymi rozmowami. Wiadomości nie są jeszcze wysyłane.",
+    "conversations": "Rozmowy",
+    "selectConversation": "Wybierz rozmowę, żeby zobaczyć wiadomości.",
+    "noMessages": "Brak wiadomości",
+    "youPrefix": "Ty: {text}",
+    "back": "Wróć do rozmów",
+    "historyLabel": "Rozmowa z: {name}",
+    "messageLabel": "Treść wiadomości",
+    "placeholder": "Napisz wiadomość…",
+    "send": "Wyślij",
+    "newConversation": "Nowa rozmowa"
   },
   "language": {
     "label": "Język",

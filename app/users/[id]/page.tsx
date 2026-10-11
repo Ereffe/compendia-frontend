@@ -1,28 +1,16 @@
+import { MessageSquare } from "lucide-react";
 import Link from "next/link";
-import { notFound, unstable_rethrow } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import ArticleCard from "@/components/articleCard";
 import EmptyState from "@/components/emptyState";
 import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/userAvatar";
-import { isNotFoundError } from "@/lib/graphqlErrors";
 import { authedQuery, getCurrentUserId, requireAccessToken } from "@/lib/server/session";
+import { fetchUserById } from "@/lib/server/users";
 import { ALL_ARTICLES_SIZE, isValidUserId } from "@/lib/users";
 import { ARTICLES_QUERY, mapArticleToSearchItem } from "@/services/graphql/articles";
-import { USER_QUERY } from "@/services/graphql/users";
-
-async function fetchUser(id: string, accessToken: string) {
-  try {
-    return (await authedQuery(accessToken, USER_QUERY, { id })).getUserById;
-  } catch (error) {
-    unstable_rethrow(error);
-    if (isNotFoundError(error)) {
-      return null;
-    }
-    throw error;
-  }
-}
 
 async function fetchArticlesBy(id: string, accessToken: string) {
   const data = await authedQuery(accessToken, ARTICLES_QUERY, {
@@ -44,7 +32,7 @@ export default async function UserPage({ params }: Readonly<{ params: Promise<{ 
   }
 
   const [user, articles, currentUserId] = await Promise.all([
-    fetchUser(id, accessToken),
+    fetchUserById(id, accessToken),
     fetchArticlesBy(id, accessToken),
     getCurrentUserId(),
   ]);
@@ -72,7 +60,14 @@ export default async function UserPage({ params }: Readonly<{ params: Promise<{ 
           <Button asChild variant="outline" size="sm">
             <Link href="/profile">{t("accountSettings")}</Link>
           </Button>
-        ) : null}
+        ) : (
+          <Button asChild size="sm">
+            <Link href={`/chat?with=${user.id}`}>
+              <MessageSquare />
+              {t("sendMessage")}
+            </Link>
+          </Button>
+        )}
       </header>
 
       <div>

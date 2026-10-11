@@ -18,6 +18,7 @@
     "allArticles": "All articles",
     "createArticle": "Create article",
     "users": "Users",
+    "chat": "Messages",
     "menu": "Menu",
     "openMenu": "Open menu",
     "navigation": "Navigation",
@@ -38,7 +39,22 @@
     "accountSettings": "Account settings",
     "createFirst": "Create the first article",
     "showAll": "Show all authors",
-    "noOwnArticles": "You haven’t published any articles yet."
+    "noOwnArticles": "You haven’t published any articles yet.",
+    "sendMessage": "Send message"
+  },
+  "chat": {
+    "title": "Messages",
+    "preview": "Preview with sample conversations. Messages aren't sent yet.",
+    "conversations": "Conversations",
+    "selectConversation": "Pick a conversation to see its messages.",
+    "noMessages": "No messages yet",
+    "youPrefix": "You: {text}",
+    "back": "Back to conversations",
+    "historyLabel": "Conversation with {name}",
+    "messageLabel": "Message",
+    "placeholder": "Write a message…",
+    "send": "Send",
+    "newConversation": "New conversation"
   },
   "language": {
     "label": "Language",

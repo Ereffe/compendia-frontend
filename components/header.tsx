@@ -22,6 +22,7 @@ const navLinks = [
   { href: "/all-articles/1", key: "allArticles" },
   { href: "/articles/create", key: "createArticle" },
   { href: "/users", key: "users" },
+  { href: "/chat", key: "chat" },
 ] as const;
 
 const isCurrent = (pathname: string, href: string) => pathname.startsWith(href.replace(/\/1$/, ""));
