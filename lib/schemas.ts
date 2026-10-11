@@ -13,6 +13,7 @@ export const TITLE_MAX_LENGTH = 200;
 export const MAX_NAME_LENGTH = 200;
 export const MAX_EMAIL_LENGTH = 200;
 export const MIN_PASSWORD_LENGTH = 8;
+export const COMMENT_MAX_LENGTH = 2000;
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
@@ -38,7 +39,7 @@ export const editArticleSchema = createArticleSchema.extend({ references: doiLis
 
 export const commentIdSchema = z.coerce.number(err("notFound")).int(err("notFound")).positive(err("notFound"));
 
-export const commentContentSchema = requiredString("emptyComment");
+export const commentContentSchema = requiredString("emptyComment").max(COMMENT_MAX_LENGTH, err("commentTooLong"));
 
 export const addCommentSchema = z.object({
     articleId: articleIdSchema,

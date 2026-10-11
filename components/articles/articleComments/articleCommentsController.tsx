@@ -7,6 +7,8 @@ import {
     loadCommentsAction,
     rateCommentAction,
 } from "@/app/actions/comments";
+import { commentContentSchema } from "@/lib/schemas";
+import { parseInput } from "@/lib/validation";
 import { applyVote, toggledVote, type Vote } from "@/lib/votes";
 import type { CommentItem, EditedComment } from "@/types/comments";
 import type { ErrorKey } from "@/types/errors";
@@ -170,10 +172,15 @@ export const createSubmitCommentHandler = ({
     isSubmitting,
     parentCommentId,
 }: SubmitCommentParams) => {
-        const trimmedContent = content.trim();
-        if (!trimmedContent || !canComment || isSubmitting) {
+        if (!canComment || isSubmitting) {
             return false;
         }
+        const parsed = parseInput(commentContentSchema, content, "emptyComment");
+        if (!parsed.ok) {
+            setError(parsed.error);
+            return false;
+        }
+        const trimmedContent = parsed.data;
 
         setIsSubmitting(true);
         setError(null);
@@ -211,11 +218,12 @@ type CreateEditCommentHandlerParams = {
 
 export const createEditCommentHandler = ({ setComments, setIsSaving, setError }: CreateEditCommentHandlerParams) =>
     async (commentId: string, content: string): Promise<boolean> => {
-        const trimmedContent = content.trim();
-        if (!trimmedContent) {
-            setError("emptyComment");
+        const parsed = parseInput(commentContentSchema, content, "emptyComment");
+        if (!parsed.ok) {
+            setError(parsed.error);
             return false;
         }
+        const trimmedContent = parsed.data;
 
         setIsSaving(true);
         setError(null);

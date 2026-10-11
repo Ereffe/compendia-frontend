@@ -419,7 +419,8 @@
     "deleteTitle": "Delete this comment?",
     "deleteDescription": "{replies, plural, =0 {The comment will be deleted permanently.} one {The comment and # reply will be deleted permanently.} other {The comment and # replies will be deleted permanently.}}",
     "deleteConfirm": "Delete comment",
-    "deleting": "Deleting…"
+    "deleting": "Deleting…",
+    "counter": "{count}/{max}"
   },
   "search": {
     "openLabel": "Open article search",
@@ -594,6 +595,7 @@
     "notSignedIn": "You need to be signed in.",
     "voteRequiresLogin": "You need to be signed in to vote.",
     "emptyComment": "A comment cannot be empty.",
+    "commentTooLong": "A comment can be at most 2000 characters long.",
     "loadCommentsFailed": "Couldn't load more comments.",
     "addCommentFailed": "Could not add the comment.",
     "rateCommentFailed": "Could not rate the comment.",

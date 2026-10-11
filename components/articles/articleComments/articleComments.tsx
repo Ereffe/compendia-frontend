@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/articles/articleReferences";
 import { Textarea } from "@/components/ui/textarea";
 import UserAvatar from "@/components/userAvatar";
+import { COMMENT_MAX_LENGTH } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 import { COMMENTS_PAGE_SIZE } from "@/services/graphql/articles";
 import {
@@ -255,16 +256,29 @@ export default function ArticleComments({ articleId, initialComments, totalCount
         </>
     );
 
+    const renderCounter = (value: string) => (
+        <span
+            className={cn(
+                "text-xs tabular-nums text-muted-foreground",
+                value.length > COMMENT_MAX_LENGTH * 0.9 && "font-medium text-foreground",
+            )}
+        >
+            {t("counter", { count: value.length, max: COMMENT_MAX_LENGTH })}
+        </span>
+    );
+
     const renderReplyForm = (commentId: string) => (
         <form className="mt-3 space-y-3" onSubmit={(event) => handleReplySubmit(event, commentId)}>
             <Textarea
                 value={replyDrafts[commentId] ?? ""}
                 onChange={(event) => handleReplyChange(commentId, event.target.value)}
                 placeholder={t("replyPlaceholder")}
+                maxLength={COMMENT_MAX_LENGTH}
                 className="min-h-20 bg-background text-foreground"
                 disabled={!canComment || isSubmitting}
             />
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-end gap-3">
+                {renderCounter(replyDrafts[commentId] ?? "")}
                 <Button type="submit" size="xs" disabled={isSubmitting || (replyDrafts[commentId] ?? "").trim().length === 0}>
                     {isSubmitting ? t("submitting") : t("submitReply")}
                 </Button>
@@ -278,12 +292,14 @@ export default function ArticleComments({ articleId, initialComments, totalCount
                 value={editDraft}
                 onChange={(event) => setEditDraft(event.target.value)}
                 aria-label={t("editLabel")}
+                maxLength={COMMENT_MAX_LENGTH}
                 className="min-h-20 bg-background text-foreground"
                 disabled={isSavingEdit}
                 autoFocus
             />
             {editError ? <p className="text-sm text-destructive" role="alert">{tErrors(editError)}</p> : null}
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-end gap-2">
+                <span className="mr-auto">{renderCounter(editDraft)}</span>
                 <Button type="button" variant="ghost" size="xs" onClick={cancelEditing} disabled={isSavingEdit}>
                     {t("cancel")}
                 </Button>
@@ -406,14 +422,18 @@ export default function ArticleComments({ articleId, initialComments, totalCount
                     onChange={(event) => setContent(event.target.value)}
                     placeholder={canComment ? t("placeholder") : t("placeholderSignedOut")}
                     aria-label={t("title")}
+                    maxLength={COMMENT_MAX_LENGTH}
                     className="min-h-24 bg-background text-foreground"
                     disabled={!canComment || isSubmitting}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-muted-foreground">{sessionLabel}</p>
-                    <Button type="submit" disabled={!canComment || isSubmitting || content.trim().length === 0}>
-                        {isSubmitting ? t("submitting") : t("submit")}
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        {renderCounter(content)}
+                        <Button type="submit" disabled={!canComment || isSubmitting || content.trim().length === 0}>
+                            {isSubmitting ? t("submitting") : t("submit")}
+                        </Button>
+                    </div>
                 </div>
                 {error ? <p className="text-sm text-destructive" role="alert">{tErrors(error)}</p> : null}
             </form>

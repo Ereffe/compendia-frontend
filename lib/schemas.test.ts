@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
     addCommentSchema,
+    COMMENT_MAX_LENGTH,
     commentIdSchema,
     createArticleSchema,
     editArticleSchema,
@@ -70,6 +71,8 @@ describe("comment schemas", () => {
             ok: false,
             error: "emptyComment",
         });
+        const long = { articleId: "Abc123", content: "x".repeat(COMMENT_MAX_LENGTH + 1), parentCommentId: null };
+        expect(parseInput(addCommentSchema, long, "addCommentFailed")).toEqual({ ok: false, error: "commentTooLong" });
     });
 });
 

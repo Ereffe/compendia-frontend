@@ -419,7 +419,8 @@
     "deleteTitle": "Usunąć ten komentarz?",
     "deleteDescription": "{replies, plural, =0 {Komentarz zostanie trwale usunięty.} one {Komentarz zostanie trwale usunięty razem z # odpowiedzią.} other {Komentarz zostanie trwale usunięty razem z # odpowiedziami.}}",
     "deleteConfirm": "Usuń komentarz",
-    "deleting": "Usuwanie…"
+    "deleting": "Usuwanie…",
+    "counter": "{count}/{max}"
   },
   "search": {
     "openLabel": "Otwórz wyszukiwarkę artykułów",
@@ -594,6 +595,7 @@
     "notSignedIn": "Musisz być zalogowany.",
     "voteRequiresLogin": "Musisz być zalogowany, aby głosować.",
     "emptyComment": "Komentarz nie może być pusty.",
+    "commentTooLong": "Komentarz może mieć najwyżej 2000 znaków.",
     "loadCommentsFailed": "Nie udało się wczytać kolejnych komentarzy.",
     "addCommentFailed": "Nie udało się dodać komentarza.",
     "rateCommentFailed": "Nie udało się ocenić komentarza.",
