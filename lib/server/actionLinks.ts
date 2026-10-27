@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isValidActionId } from "@/lib/account";
-import { isActionLinkGone } from "@/lib/graphqlErrors";
+import { isNotFoundError } from "@/lib/graphqlErrors";
 import { getServerClient } from "@/lib/server/apollo";
 import { ACTION_DETAILS_QUERY } from "@/services/graphql/users";
 
@@ -17,7 +17,7 @@ export async function isActionLinkValid(actionId: string, type: ActionLinkType):
         });
         return data?.getActionDetails.type === type;
     } catch (error) {
-        if (isActionLinkGone(error)) return false;
+        if (isNotFoundError(error)) return false;
         throw error;
     }
 }

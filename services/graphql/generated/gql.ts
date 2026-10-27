@@ -23,12 +23,15 @@ type Documents = {
     "\n    mutation UnrateArticle($articleId: ID!) {\n        unrateArticle(articleId: $articleId)\n    }\n": typeof types.UnrateArticleDocument,
     "\n    mutation LinkAsset($id: String!, $name: String!, $articleId: String!) {\n        uploadAssetMetadata(id: $id, name: $name, articleId: $articleId)\n    }\n": typeof types.LinkAssetDocument,
     "\n    mutation DeleteArticle($articleId: ID!) {\n        deleteArticle(articleId: $articleId)\n    }\n": typeof types.DeleteArticleDocument,
+    "\n    query ChatSessions {\n        chatSessions {\n            sessionId\n            corespondentName\n        }\n    }\n": typeof types.ChatSessionsDocument,
+    "\n    query ChatHistory($sessionId: String!) {\n        chatHistory(sessionId: $sessionId) {\n            senderId\n            content\n            dateSent\n        }\n    }\n": typeof types.ChatHistoryDocument,
+    "\n    query ChatSessionWith($userId: ID!) {\n        chatSessionWith(userId: $userId) {\n            sessionId\n            corespondentName\n        }\n    }\n": typeof types.ChatSessionWithDocument,
     "\n    mutation AddComment($articleId: ID!, $content: String!, $parentCommentId: Int) {\n        addComment(articleId: $articleId, content: $content, parentCommentId: $parentCommentId) {\n            id\n            content\n            datePosted\n            editedAt\n            user {\n                id\n                name\n            }\n            rating {\n                positive\n                negative\n            }\n            myVote\n            parentComment {\n                id\n            }\n        }\n    }\n": typeof types.AddCommentDocument,
     "\n    mutation EditComment($commentId: Int!, $newContent: String!) {\n        editComment(commentId: $commentId, newContent: $newContent) {\n            id\n            content\n            editedAt\n        }\n    }\n": typeof types.EditCommentDocument,
     "\n    mutation DeleteComment($commentId: Int!) {\n        deleteComment(commentId: $commentId)\n    }\n": typeof types.DeleteCommentDocument,
     "\n    mutation RateComment($commentId: Int!, $positive: Boolean!) {\n        rateComment(commentId: $commentId, positive: $positive)\n    }\n": typeof types.RateCommentDocument,
     "\n    mutation UnrateComment($commentId: Int!) {\n        unrateComment(commentId: $commentId)\n    }\n": typeof types.UnrateCommentDocument,
-    "\n    query GetScientificArticlesGraph($doi: String!, $level: Int!) {\n        scienceArticleGraph(doi: $doi, level: $level) {\n            nodes {\n                doi\n                title\n                description\n                url\n            }\n            edges {\n                first\n                second\n            }\n        }\n    }\n": typeof types.GetScientificArticlesGraphDocument,
+    "\n    query GetScientificArticlesGraph($doi: String!, $level: Int!) {\n        scienceArticleGraph(doi: $doi, level: $level) {\n            nodes {\n                doi\n                title\n                authors\n                description\n                url\n            }\n            edges {\n                first\n                second\n            }\n        }\n    }\n": typeof types.GetScientificArticlesGraphDocument,
     "\n    query CurrentUser {\n        getCurrentUser {\n            id\n            name\n            email\n            role\n        }\n    }\n": typeof types.CurrentUserDocument,
     "\n    mutation ChangeUsersName($name: String!) {\n        changeUsersName(name: $name) {\n            id\n            name\n        }\n    }\n": typeof types.ChangeUsersNameDocument,
     "\n    query RequestUsersEmailChange($email: String!) {\n        requestUsersEmailChange(email: $email)\n    }\n": typeof types.RequestUsersEmailChangeDocument,
@@ -36,7 +39,7 @@ type Documents = {
     "\n    mutation ChangeUsersEmail($actionId: String!) {\n        changeUsersEmail(actionId: $actionId) {\n            id\n        }\n    }\n": typeof types.ChangeUsersEmailDocument,
     "\n    mutation ChangeUsersPassword($password: String!, $actionId: String!) {\n        changeUsersPassword(password: $password, actionId: $actionId) {\n            id\n        }\n    }\n": typeof types.ChangeUsersPasswordDocument,
     "\n    query User($id: String!) {\n        getUserById(id: $id) {\n            id\n            name\n            role\n        }\n    }\n": typeof types.UserDocument,
-    "\n    query ArticleAuthors($size: Int!) {\n        articles(page: 0, size: $size) {\n            content {\n                author {\n                    id\n                    name\n                    role\n                }\n            }\n        }\n    }\n": typeof types.ArticleAuthorsDocument,
+    "\n    query SearchUsers($search: String!, $size: Int!) {\n        searchUsers(search: $search, page: 0, size: $size) {\n            content {\n                id\n                name\n                role\n            }\n        }\n    }\n": typeof types.SearchUsersDocument,
     "\n    query ActionDetails($actionId: String!) {\n        getActionDetails(actionId: $actionId) {\n            type\n        }\n    }\n": typeof types.ActionDetailsDocument,
 };
 const documents: Documents = {
@@ -49,12 +52,15 @@ const documents: Documents = {
     "\n    mutation UnrateArticle($articleId: ID!) {\n        unrateArticle(articleId: $articleId)\n    }\n": types.UnrateArticleDocument,
     "\n    mutation LinkAsset($id: String!, $name: String!, $articleId: String!) {\n        uploadAssetMetadata(id: $id, name: $name, articleId: $articleId)\n    }\n": types.LinkAssetDocument,
     "\n    mutation DeleteArticle($articleId: ID!) {\n        deleteArticle(articleId: $articleId)\n    }\n": types.DeleteArticleDocument,
+    "\n    query ChatSessions {\n        chatSessions {\n            sessionId\n            corespondentName\n        }\n    }\n": types.ChatSessionsDocument,
+    "\n    query ChatHistory($sessionId: String!) {\n        chatHistory(sessionId: $sessionId) {\n            senderId\n            content\n            dateSent\n        }\n    }\n": types.ChatHistoryDocument,
+    "\n    query ChatSessionWith($userId: ID!) {\n        chatSessionWith(userId: $userId) {\n            sessionId\n            corespondentName\n        }\n    }\n": types.ChatSessionWithDocument,
     "\n    mutation AddComment($articleId: ID!, $content: String!, $parentCommentId: Int) {\n        addComment(articleId: $articleId, content: $content, parentCommentId: $parentCommentId) {\n            id\n            content\n            datePosted\n            editedAt\n            user {\n                id\n                name\n            }\n            rating {\n                positive\n                negative\n            }\n            myVote\n            parentComment {\n                id\n            }\n        }\n    }\n": types.AddCommentDocument,
     "\n    mutation EditComment($commentId: Int!, $newContent: String!) {\n        editComment(commentId: $commentId, newContent: $newContent) {\n            id\n            content\n            editedAt\n        }\n    }\n": types.EditCommentDocument,
     "\n    mutation DeleteComment($commentId: Int!) {\n        deleteComment(commentId: $commentId)\n    }\n": types.DeleteCommentDocument,
     "\n    mutation RateComment($commentId: Int!, $positive: Boolean!) {\n        rateComment(commentId: $commentId, positive: $positive)\n    }\n": types.RateCommentDocument,
     "\n    mutation UnrateComment($commentId: Int!) {\n        unrateComment(commentId: $commentId)\n    }\n": types.UnrateCommentDocument,
-    "\n    query GetScientificArticlesGraph($doi: String!, $level: Int!) {\n        scienceArticleGraph(doi: $doi, level: $level) {\n            nodes {\n                doi\n                title\n                description\n                url\n            }\n            edges {\n                first\n                second\n            }\n        }\n    }\n": types.GetScientificArticlesGraphDocument,
+    "\n    query GetScientificArticlesGraph($doi: String!, $level: Int!) {\n        scienceArticleGraph(doi: $doi, level: $level) {\n            nodes {\n                doi\n                title\n                authors\n                description\n                url\n            }\n            edges {\n                first\n                second\n            }\n        }\n    }\n": types.GetScientificArticlesGraphDocument,
     "\n    query CurrentUser {\n        getCurrentUser {\n            id\n            name\n            email\n            role\n        }\n    }\n": types.CurrentUserDocument,
     "\n    mutation ChangeUsersName($name: String!) {\n        changeUsersName(name: $name) {\n            id\n            name\n        }\n    }\n": types.ChangeUsersNameDocument,
     "\n    query RequestUsersEmailChange($email: String!) {\n        requestUsersEmailChange(email: $email)\n    }\n": types.RequestUsersEmailChangeDocument,
@@ -62,7 +68,7 @@ const documents: Documents = {
     "\n    mutation ChangeUsersEmail($actionId: String!) {\n        changeUsersEmail(actionId: $actionId) {\n            id\n        }\n    }\n": types.ChangeUsersEmailDocument,
     "\n    mutation ChangeUsersPassword($password: String!, $actionId: String!) {\n        changeUsersPassword(password: $password, actionId: $actionId) {\n            id\n        }\n    }\n": types.ChangeUsersPasswordDocument,
     "\n    query User($id: String!) {\n        getUserById(id: $id) {\n            id\n            name\n            role\n        }\n    }\n": types.UserDocument,
-    "\n    query ArticleAuthors($size: Int!) {\n        articles(page: 0, size: $size) {\n            content {\n                author {\n                    id\n                    name\n                    role\n                }\n            }\n        }\n    }\n": types.ArticleAuthorsDocument,
+    "\n    query SearchUsers($search: String!, $size: Int!) {\n        searchUsers(search: $search, page: 0, size: $size) {\n            content {\n                id\n                name\n                role\n            }\n        }\n    }\n": types.SearchUsersDocument,
     "\n    query ActionDetails($actionId: String!) {\n        getActionDetails(actionId: $actionId) {\n            type\n        }\n    }\n": types.ActionDetailsDocument,
 };
 
@@ -119,6 +125,18 @@ export function graphql(source: "\n    mutation DeleteArticle($articleId: ID!) {
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n    query ChatSessions {\n        chatSessions {\n            sessionId\n            corespondentName\n        }\n    }\n"): (typeof documents)["\n    query ChatSessions {\n        chatSessions {\n            sessionId\n            corespondentName\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query ChatHistory($sessionId: String!) {\n        chatHistory(sessionId: $sessionId) {\n            senderId\n            content\n            dateSent\n        }\n    }\n"): (typeof documents)["\n    query ChatHistory($sessionId: String!) {\n        chatHistory(sessionId: $sessionId) {\n            senderId\n            content\n            dateSent\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n    query ChatSessionWith($userId: ID!) {\n        chatSessionWith(userId: $userId) {\n            sessionId\n            corespondentName\n        }\n    }\n"): (typeof documents)["\n    query ChatSessionWith($userId: ID!) {\n        chatSessionWith(userId: $userId) {\n            sessionId\n            corespondentName\n        }\n    }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n    mutation AddComment($articleId: ID!, $content: String!, $parentCommentId: Int) {\n        addComment(articleId: $articleId, content: $content, parentCommentId: $parentCommentId) {\n            id\n            content\n            datePosted\n            editedAt\n            user {\n                id\n                name\n            }\n            rating {\n                positive\n                negative\n            }\n            myVote\n            parentComment {\n                id\n            }\n        }\n    }\n"): (typeof documents)["\n    mutation AddComment($articleId: ID!, $content: String!, $parentCommentId: Int) {\n        addComment(articleId: $articleId, content: $content, parentCommentId: $parentCommentId) {\n            id\n            content\n            datePosted\n            editedAt\n            user {\n                id\n                name\n            }\n            rating {\n                positive\n                negative\n            }\n            myVote\n            parentComment {\n                id\n            }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -139,7 +157,7 @@ export function graphql(source: "\n    mutation UnrateComment($commentId: Int!) 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetScientificArticlesGraph($doi: String!, $level: Int!) {\n        scienceArticleGraph(doi: $doi, level: $level) {\n            nodes {\n                doi\n                title\n                description\n                url\n            }\n            edges {\n                first\n                second\n            }\n        }\n    }\n"): (typeof documents)["\n    query GetScientificArticlesGraph($doi: String!, $level: Int!) {\n        scienceArticleGraph(doi: $doi, level: $level) {\n            nodes {\n                doi\n                title\n                description\n                url\n            }\n            edges {\n                first\n                second\n            }\n        }\n    }\n"];
+export function graphql(source: "\n    query GetScientificArticlesGraph($doi: String!, $level: Int!) {\n        scienceArticleGraph(doi: $doi, level: $level) {\n            nodes {\n                doi\n                title\n                authors\n                description\n                url\n            }\n            edges {\n                first\n                second\n            }\n        }\n    }\n"): (typeof documents)["\n    query GetScientificArticlesGraph($doi: String!, $level: Int!) {\n        scienceArticleGraph(doi: $doi, level: $level) {\n            nodes {\n                doi\n                title\n                authors\n                description\n                url\n            }\n            edges {\n                first\n                second\n            }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -171,7 +189,7 @@ export function graphql(source: "\n    query User($id: String!) {\n        getUs
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query ArticleAuthors($size: Int!) {\n        articles(page: 0, size: $size) {\n            content {\n                author {\n                    id\n                    name\n                    role\n                }\n            }\n        }\n    }\n"): (typeof documents)["\n    query ArticleAuthors($size: Int!) {\n        articles(page: 0, size: $size) {\n            content {\n                author {\n                    id\n                    name\n                    role\n                }\n            }\n        }\n    }\n"];
+export function graphql(source: "\n    query SearchUsers($search: String!, $size: Int!) {\n        searchUsers(search: $search, page: 0, size: $size) {\n            content {\n                id\n                name\n                role\n            }\n        }\n    }\n"): (typeof documents)["\n    query SearchUsers($search: String!, $size: Int!) {\n        searchUsers(search: $search, page: 0, size: $size) {\n            content {\n                id\n                name\n                role\n            }\n        }\n    }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

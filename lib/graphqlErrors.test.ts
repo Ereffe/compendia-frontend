@@ -49,21 +49,22 @@ describe("isNotFoundError", () => {
     });
 });
 
-describe("backend message errors", () => {
-    const withMessage = (message: string, classification = "BAD_REQUEST") =>
-        new CombinedGraphQLErrors({ errors: [{ message, extensions: { classification } }] });
+describe("backend error codes", () => {
+    const withCode = (code: string, classification = "BAD_REQUEST") =>
+        new CombinedGraphQLErrors({ errors: [{ message: "x", extensions: { classification, code } }] });
 
     it("tells a missing DOI from unreachable DOI services", () => {
-        expect(toReferenceErrorKey(withMessage("DOI not found: 10.1000/x"))).toBe("referenceNotFound");
-        expect(toReferenceErrorKey(withMessage("Invalid DOI: abc"))).toBe("referenceNotFound");
-        expect(
-            toReferenceErrorKey(withMessage("Could not reach the DOI services for 10.1000/x, try again later", "INTERNAL_ERROR")),
-        ).toBe("referenceLookupUnavailable");
-        expect(toReferenceErrorKey(withMessage("Title cannot be blank."))).toBeNull();
+        expect(toReferenceErrorKey(withCode("DOI_NOT_FOUND"))).toBe("referenceNotFound");
+        expect(toReferenceErrorKey(withCode("DOI_INVALID"))).toBe("referenceNotFound");
+        expect(toReferenceErrorKey(withCode("DOI_NO_TITLE"))).toBe("referenceNotFound");
+        expect(toReferenceErrorKey(withCode("DOI_SERVICE_UNAVAILABLE", "SERVICE_UNAVAILABLE"))).toBe(
+            "referenceLookupUnavailable",
+        );
+        expect(toReferenceErrorKey(graphqlError("BAD_REQUEST"))).toBeNull();
     });
 
     it("recognizes an e-mail address that is already taken", () => {
-        expect(isEmailTakenError(withMessage("This email address is already taken."))).toBe(true);
-        expect(isEmailTakenError(withMessage("Request has expired"))).toBe(false);
+        expect(isEmailTakenError(withCode("EMAIL_TAKEN"))).toBe(true);
+        expect(isEmailTakenError(graphqlError("BAD_REQUEST"))).toBe(false);
     });
 });

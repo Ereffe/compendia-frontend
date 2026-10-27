@@ -7,20 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import UserAvatar from "@/components/userAvatar";
 import { authedQuery, requireAccessToken } from "@/lib/server/session";
-import { ALL_ARTICLES_SIZE, findAuthors } from "@/lib/users";
-import { ARTICLE_AUTHORS_QUERY } from "@/services/graphql/users";
+import { SEARCH_USERS_PAGE_SIZE } from "@/lib/users";
+import { SEARCH_USERS_QUERY } from "@/services/graphql/users";
 
 export default async function UsersPage({ searchParams }: Readonly<{ searchParams: Promise<{ q?: string | string[] }> }>) {
   const accessToken = await requireAccessToken();
   const { q } = await searchParams;
   const query = typeof q === "string" ? q : "";
-  const data = await authedQuery(accessToken, ARTICLE_AUTHORS_QUERY, { size: ALL_ARTICLES_SIZE });
-  const users = findAuthors(data.articles.content.map((article) => article.author), query);
+  const users = (await authedQuery(accessToken, SEARCH_USERS_QUERY, { search: query, size: SEARCH_USERS_PAGE_SIZE })).searchUsers.content;
   const t = await getTranslations("users");
   const tRoles = await getTranslations("account.roles");
-  const emptyState = query.trim()
-    ? { message: t("noResults"), action: { href: "/users", label: t("showAll") } }
-    : { message: t("empty"), action: { href: "/articles/create", label: t("createFirst") } };
 
   return (
     <section className="container-page pb-6 pt-10 sm:pt-14">
@@ -39,7 +35,7 @@ export default async function UsersPage({ searchParams }: Readonly<{ searchParam
       </div>
 
       {users.length === 0 ? (
-        <EmptyState {...emptyState} />
+        <EmptyState message={t("noResults")} action={query.trim() ? { href: "/users", label: t("showAll") } : undefined} />
       ) : (
         <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {users.map((user) => (
@@ -48,11 +44,7 @@ export default async function UsersPage({ searchParams }: Readonly<{ searchParam
                 <UserAvatar name={user.name} size={40} />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-foreground">{user.name}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    {tRoles(user.role)}
-                    <span aria-hidden> · </span>
-                    {t("articleCount", { count: user.articleCount })}
-                  </span>
+                  <span className="block text-xs text-muted-foreground">{tRoles(user.role)}</span>
                 </span>
               </Link>
             </li>

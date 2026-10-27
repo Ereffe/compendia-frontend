@@ -1,58 +1,122 @@
 "use client";
 
+import { Client } from "@stomp/stompjs";
 import { ArrowLeft, Plus, SendHorizontal } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
+import { getChatTokenAction, getConversationsAction } from "@/app/actions/chat";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import UserAvatar from "@/components/userAvatar";
+import getBrowserClient from "@/lib/apolloBrowser";
+import { chatBrokerUrl } from "@/lib/config";
+import { SESSION_EXPIRED_PATH } from "@/lib/graphqlErrors";
 import { cn } from "@/lib/utils";
+import { USER_QUERY } from "@/services/graphql/users";
 import {
   appendMessage,
   lastMessage,
-  openConversation,
+  mergeConversations,
+  nameConversation,
+  otherParticipant,
+  parseStompMessage,
+  receiveMessage,
   sortByLastMessage,
   type ChatConversation,
-  type ChatPartner,
 } from "./chatController";
-import { fakeConversations } from "./chatFakeData";
 
 const dateTimeFormat = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } as const;
 
-type ChatProps = Readonly<{ currentUserId: string; partner: ChatPartner | null }>;
+type ChatProps = Readonly<{
+  currentUserId: string;
+  initialConversations: ChatConversation[];
+  openedSessionId: string | null;
+}>;
 
-export default function Chat({ currentUserId, partner }: ChatProps) {
+export default function Chat({ currentUserId, initialConversations, openedSessionId }: ChatProps) {
   const t = useTranslations("chat");
   const format = useFormatter();
-  const [opened] = useState(() =>
-    partner
-      ? openConversation(fakeConversations(currentUserId), currentUserId, partner)
-      : { sessionId: null, conversations: fakeConversations(currentUserId) },
-  );
-  const [conversations, setConversations] = useState(opened.conversations);
-  const [selectedId, setSelectedId] = useState<string | null>(opened.sessionId);
+  const router = useRouter();
+  const [conversations, setConversations] = useState(initialConversations);
+  const [selectedId, setSelectedId] = useState<string | null>(openedSessionId);
   const [draft, setDraft] = useState("");
+  const [status, setStatus] = useState<"connecting" | "connected" | "disconnected">("connecting");
+  const [sendFailed, setSendFailed] = useState(false);
+  const clientRef = useRef<Client | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const selected = conversations.find((conversation) => conversation.sessionId === selectedId);
+  const unnamedSessionId = conversations.find((conversation) => !conversation.corespondentName)?.sessionId;
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [selectedId, selected?.messages.length]);
 
+  useEffect(() => {
+    let connectedBefore = false;
+    const client = new Client({
+      brokerURL: chatBrokerUrl,
+      reconnectDelay: 5000,
+      beforeConnect: async (stomp) => {
+        stomp.connectHeaders = {};
+        // stompjs stops retrying if this throws (e.g. offline); without headers CONNECT fails and the normal retry runs.
+        try {
+          const token = await getChatTokenAction();
+          if (!token.ok) {
+            void stomp.deactivate();
+            router.replace(SESSION_EXPIRED_PATH);
+            return;
+          }
+          stomp.connectHeaders = { Authorization: `Bearer ${token.data}` };
+        } catch {}
+      },
+      onConnect: () => {
+        setStatus("connected");
+        if (connectedBefore) {
+          void getConversationsAction().then((fresh) => {
+            if (fresh.ok) setConversations((current) => mergeConversations(fresh.data, current));
+          });
+        }
+        connectedBefore = true;
+        client.subscribe("/user/queue/messages", (frame) => {
+          const message = parseStompMessage(frame.body);
+          if (message) setConversations((current) => receiveMessage(current, currentUserId, message));
+        });
+        client.subscribe("/user/queue/errors", () => setSendFailed(true));
+      },
+      onWebSocketClose: () => setStatus("disconnected"),
+    });
+    clientRef.current = client;
+    client.activate();
+    return () => {
+      void client.deactivate();
+    };
+  }, [currentUserId, router]);
+
+  useEffect(() => {
+    if (!unnamedSessionId) return;
+    void getBrowserClient()
+      .query({ query: USER_QUERY, variables: { id: otherParticipant(unnamedSessionId, currentUserId) } })
+      .then(({ data }) => data?.getUserById.name ?? "?", () => "?")
+      .then((name) => setConversations((current) => nameConversation(current, unnamedSessionId, name)));
+  }, [unnamedSessionId, currentUserId]);
+
   const send = () => {
-    if (!selected) {
+    const client = clientRef.current;
+    if (!selected || !client?.connected || !draft.trim()) {
       return;
     }
-    setConversations(
-      appendMessage(conversations, selected.sessionId, {
-        senderId: currentUserId,
-        content: draft,
-        dateSent: new Date().toISOString(),
-      }),
-    );
+    client.publish({
+      destination: "/app/chat",
+      headers: { SESSION_ID: selected.sessionId },
+      body: JSON.stringify({ content: draft.trim() }),
+    });
+    const message = { senderId: currentUserId, content: draft, dateSent: new Date().toISOString() };
+    setConversations((current) => appendMessage(current, selected.sessionId, message));
     setDraft("");
+    setSendFailed(false);
   };
 
   const preview = (conversation: ChatConversation) => {
@@ -156,6 +220,16 @@ export default function Chat({ currentUserId, partner }: ChatProps) {
             })}
           </div>
 
+          {status === "disconnected" ? (
+            <p role="status" className="border-t border-border px-4 py-2 text-sm text-muted-foreground">
+              {t("disconnected")}
+            </p>
+          ) : null}
+          {sendFailed ? (
+            <p role="alert" className="border-t border-border px-4 py-2 text-sm text-destructive">
+              {t("sendFailed")}
+            </p>
+          ) : null}
           <form
             className="flex items-end gap-2 border-t border-border p-3"
             onSubmit={(event) => {
@@ -180,7 +254,7 @@ export default function Chat({ currentUserId, partner }: ChatProps) {
               rows={1}
               className="max-h-40 min-h-10 resize-none"
             />
-            <Button type="submit" size="icon" className="size-10 shrink-0" disabled={!draft.trim()} aria-label={t("send")}>
+            <Button type="submit" size="icon" className="size-10 shrink-0" disabled={!draft.trim() || status !== "connected"} aria-label={t("send")}>
               <SendHorizontal />
             </Button>
           </form>

@@ -30,24 +30,22 @@
   },
   "users": {
     "title": "Użytkownicy",
-    "description": "Znajdź autorów po imieniu i zobacz ich artykuły.",
+    "description": "Znajdź osoby po imieniu i zobacz ich profile.",
     "searchLabel": "Szukaj użytkowników",
     "placeholder": "Imię lub nazwisko",
     "submit": "Szukaj",
     "noResults": "Nie znaleziono użytkowników o tym imieniu.",
-    "empty": "Nikt jeszcze nie opublikował artykułu.",
     "articleCount": "{count, plural, =0 {Brak artykułów} one {# artykuł} few {# artykuły} many {# artykułów} other {# artykułu}}",
     "articlesHeading": "Artykuły",
     "noArticles": "Ten użytkownik nie opublikował jeszcze artykułów.",
     "accountSettings": "Ustawienia konta",
     "createFirst": "Utwórz pierwszy artykuł",
-    "showAll": "Pokaż wszystkich autorów",
+    "showAll": "Pokaż wszystkich użytkowników",
     "noOwnArticles": "Nie masz jeszcze opublikowanych artykułów.",
     "sendMessage": "Napisz wiadomość"
   },
   "chat": {
     "title": "Wiadomości",
-    "preview": "Podgląd z przykładowymi rozmowami. Wiadomości nie są jeszcze wysyłane.",
     "conversations": "Rozmowy",
     "selectConversation": "Wybierz rozmowę, żeby zobaczyć wiadomości.",
     "noMessages": "Brak wiadomości",
@@ -58,7 +56,9 @@
     "placeholder": "Napisz wiadomość…",
     "send": "Wyślij",
     "newConversation": "Nowa rozmowa",
-    "empty": "Nie masz jeszcze rozmów. Kliknij „Nowa rozmowa”, znajdź autora i napisz do niego."
+    "empty": "Nie masz jeszcze rozmów. Kliknij „Nowa rozmowa”, znajdź osobę i napisz do niej.",
+    "disconnected": "Brak połączenia z czatem. Łączę ponownie…",
+    "sendFailed": "Wiadomość nie została wysłana. Spróbuj ponownie."
   },
   "language": {
     "label": "Język",

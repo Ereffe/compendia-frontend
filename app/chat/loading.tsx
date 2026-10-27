@@ -8,10 +8,7 @@ export default function ChatLoading() {
   return (
     <LoadingRegion label={t("loading")}>
       <section className="container-page flex flex-col gap-6 pb-6 pt-10 sm:pt-14">
-        <div className="space-y-4">
-          <Skeleton className="h-10 w-56 sm:h-12" />
-          <Skeleton className="h-4 w-full max-w-md" />
-        </div>
+        <Skeleton className="h-10 w-56 sm:h-12" />
         <div className="sheet grid h-[min(44rem,calc(100dvh-14rem))] min-h-112 overflow-hidden md:grid-cols-[20rem_1fr]">
           <div className="md:border-r md:border-border">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">

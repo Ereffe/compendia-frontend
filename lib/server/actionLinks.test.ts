@@ -29,10 +29,10 @@ describe("isActionLinkValid", () => {
         await expect(isActionLinkValid(ACTION_ID, "CHANGE_EMAIL")).resolves.toBe(false);
     });
 
-    it("rejects an unknown link, which the backend reports as INTERNAL_ERROR", async () => {
+    it("rejects an unknown link", async () => {
         query.mockRejectedValueOnce(
             new CombinedGraphQLErrors({
-                errors: [{ message: "Invalid action id. Request doesn't exist", extensions: { classification: "INTERNAL_ERROR" } }],
+                errors: [{ message: "Invalid action id. Request doesn't exist", extensions: { classification: "NOT_FOUND" } }],
             }),
         );
         await expect(isActionLinkValid(ACTION_ID, "CHANGE_EMAIL")).resolves.toBe(false);

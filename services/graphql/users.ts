@@ -58,15 +58,13 @@ export const USER_QUERY = graphql(`
     }
 `);
 
-export const ARTICLE_AUTHORS_QUERY = graphql(`
-    query ArticleAuthors($size: Int!) {
-        articles(page: 0, size: $size) {
+export const SEARCH_USERS_QUERY = graphql(`
+    query SearchUsers($search: String!, $size: Int!) {
+        searchUsers(search: $search, page: 0, size: $size) {
             content {
-                author {
-                    id
-                    name
-                    role
-                }
+                id
+                name
+                role
             }
         }
     }

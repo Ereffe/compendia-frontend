@@ -33,9 +33,18 @@ describe("authOptions", () => {
     it("reports a taken e-mail when registration answers 409", async () => {
         fetchMock.mockResolvedValue(new Response(null, { status: 409 }));
 
-        await expect(authorize({ mode: "register", name: "Ala", email: "a@b.pl", password: "secret123" })).rejects.toThrow(
-            "EmailTaken",
+        await expect(
+            authorize({ mode: "register", name: "Ala", email: "a@b.pl", password: "secret123", termsAccepted: "true" }),
+        ).rejects.toThrow("EmailTaken");
+        expect(fetchMock).toHaveBeenCalledWith(
+            "https://backend/auth/register",
+            expect.objectContaining({ body: JSON.stringify({ name: "Ala", email: "a@b.pl", password: "secret123", termsAccepted: true }) }),
         );
+    });
+
+    it("refuses to register without accepted terms", async () => {
+        await expect(authorize({ mode: "register", name: "Ala", email: "a@b.pl", password: "secret123" })).resolves.toBeNull();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("rejects wrong credentials without an error code", async () => {

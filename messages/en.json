@@ -30,24 +30,22 @@
   },
   "users": {
     "title": "Users",
-    "description": "Find authors by name and see their articles.",
+    "description": "Find people by name and see their profiles.",
     "searchLabel": "Search users",
     "placeholder": "Name",
     "submit": "Search",
     "noResults": "No users with that name.",
-    "empty": "Nobody has published an article yet.",
     "articleCount": "{count, plural, =0 {No articles} one {# article} other {# articles}}",
     "articlesHeading": "Articles",
     "noArticles": "This user hasn't published any articles yet.",
     "accountSettings": "Account settings",
     "createFirst": "Create the first article",
-    "showAll": "Show all authors",
+    "showAll": "Show all users",
     "noOwnArticles": "You haven’t published any articles yet.",
     "sendMessage": "Send message"
   },
   "chat": {
     "title": "Messages",
-    "preview": "Preview with sample conversations. Messages aren't sent yet.",
     "conversations": "Conversations",
     "selectConversation": "Pick a conversation to see its messages.",
     "noMessages": "No messages yet",
@@ -58,7 +56,9 @@
     "placeholder": "Write a message…",
     "send": "Send",
     "newConversation": "New conversation",
-    "empty": "You have no conversations yet. Click “New conversation”, find an author and write to them."
+    "empty": "You have no conversations yet. Click “New conversation”, find someone and write to them.",
+    "disconnected": "No connection to the chat. Reconnecting…",
+    "sendFailed": "The message wasn’t sent. Try again."
   },
   "language": {
     "label": "Language",

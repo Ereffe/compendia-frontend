@@ -15,7 +15,7 @@ const config: CodegenConfig = {
                 useTypeImports: true,
                 avoidOptionals: { field: true },
                 skipTypename: true,
-                scalars: { ID: "string" },
+                scalars: { ID: "string", DateTime: "string" },
             },
         },
     },

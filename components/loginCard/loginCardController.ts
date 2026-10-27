@@ -90,6 +90,7 @@ export const createHandleCredentialsSignIn =
                     name: name.trim(),
                     email: email.trim(),
                     password,
+                    termsAccepted: String(acceptedTerms),
                     callbackUrl: "/articles",
                     redirect: false,
                 });
