@@ -7,7 +7,7 @@ import { isNotFoundError } from "@/lib/graphqlErrors";
 import { authedQuery } from "@/lib/server/session";
 import { CHAT_HISTORY_QUERY, CHAT_SESSION_WITH_QUERY, CHAT_SESSIONS_QUERY } from "@/services/graphql/chat";
 
-// shortcut: one chatHistory request per conversation because chatSessions has no last message; ask the backend for one when chat lists grow.
+// shortcut: one chatHistory request per conversation; when chat lists grow, use chatSessions.lastMessage (backend PR #22) and load history on open.
 export async function fetchConversations(accessToken: string): Promise<ChatConversation[]> {
     const { chatSessions } = await authedQuery(accessToken, CHAT_SESSIONS_QUERY);
     return Promise.all(

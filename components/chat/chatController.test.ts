@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   appendMessage,
-  chatSessionId,
   mergeConversations,
   openConversation,
   parseStompMessage,
@@ -22,10 +21,6 @@ describe("chatController", () => {
     expect(sortByLastMessage(conversations).map((c) => c.sessionId)).toEqual(["c", "b", "a"]);
   });
 
-  it("builds the same session id from either side", () => {
-    expect(chatSessionId("me", "you")).toBe(chatSessionId("you", "me"));
-  });
-
   it("opens a new empty conversation once and reuses an existing one", () => {
     const opened = openConversation(conversations, { sessionId: "me_zed", corespondentName: "Zed" });
     expect(opened[0]).toEqual({ sessionId: "me_zed", corespondentName: "Zed", messages: [] });
@@ -41,22 +36,27 @@ describe("chatController", () => {
   });
 
   it("parses a STOMP message, reads its zone-less date as UTC and rejects other bodies", () => {
-    expect(parseStompMessage('{"senderId":"a","content":"hi","dateSent":"2026-10-27T10:00:00.5"}')).toEqual({
+    expect(parseStompMessage('{"senderId":"a","content":"hi","dateSent":"2026-10-27T10:00:00.5","sessionId":"a_b"}')).toEqual({
       senderId: "a",
       content: "hi",
       dateSent: "2026-10-27T10:00:00.5Z",
+      sessionId: "a_b",
     });
-    expect(parseStompMessage('{"senderId":"a","content":"hi","dateSent":"2026-10-27T10:00:00Z"}')?.dateSent).toBe("2026-10-27T10:00:00Z");
+    expect(parseStompMessage('{"senderId":"a","content":"hi","dateSent":"2026-10-27T10:00:00Z","sessionId":"a_b"}')?.dateSent).toBe(
+      "2026-10-27T10:00:00Z",
+    );
     expect(parseStompMessage("not json")).toBeNull();
-    expect(parseStompMessage('{"content":"hi"}')).toBeNull();
+    expect(parseStompMessage('{"senderId":"a","content":"hi","dateSent":"2026-10-27T10:00:00Z"}')).toBeNull();
   });
 
-  it("files a received message under its sender and skips the user's own echo", () => {
-    const fromA = { senderId: "a", content: "hey", dateSent: "2026-10-03T10:00:00Z" };
-    const known = [{ sessionId: chatSessionId("me", "a"), corespondentName: "A", messages: [] }];
-    expect(receiveMessage(known, "me", fromA)[0].messages).toEqual([fromA]);
-    expect(receiveMessage([], "me", fromA)).toEqual([{ sessionId: "a_me", corespondentName: "", messages: [fromA] }]);
-    expect(receiveMessage(known, "me", { ...fromA, senderId: "me" })).toBe(known);
+  it("files a received message, own echoes included, under its session and opens unknown sessions", () => {
+    const message = { senderId: "me", content: "hey", dateSent: "2026-10-03T10:00:00Z" };
+    const known = [{ sessionId: "a_me", corespondentName: "A", messages: [] }];
+    expect(receiveMessage(known, { ...message, sessionId: "a_me" })[0].messages).toEqual([message]);
+    expect(receiveMessage(known, { ...message, sessionId: "b_me" })).toEqual([
+      { sessionId: "b_me", corespondentName: "", messages: [message] },
+      known[0],
+    ]);
   });
 
   it("takes refetched conversations and keeps only just-opened empty ones from before", () => {

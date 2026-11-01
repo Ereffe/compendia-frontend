@@ -27,3 +27,11 @@ export const CHAT_SESSION_WITH_QUERY = graphql(`
         }
     }
 `);
+
+export const CHAT_PARTNER_QUERY = graphql(`
+    query ChatPartner($id: String!) {
+        getUserById(id: $id) {
+            name
+        }
+    }
+`);

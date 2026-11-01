@@ -15,9 +15,8 @@ import getBrowserClient from "@/lib/apolloBrowser";
 import { chatBrokerUrl } from "@/lib/config";
 import { SESSION_EXPIRED_PATH } from "@/lib/graphqlErrors";
 import { cn } from "@/lib/utils";
-import { USER_QUERY } from "@/services/graphql/users";
+import { CHAT_PARTNER_QUERY } from "@/services/graphql/chat";
 import {
-  appendMessage,
   lastMessage,
   mergeConversations,
   nameConversation,
@@ -82,7 +81,7 @@ export default function Chat({ currentUserId, initialConversations, openedSessio
         connectedBefore = true;
         client.subscribe("/user/queue/messages", (frame) => {
           const message = parseStompMessage(frame.body);
-          if (message) setConversations((current) => receiveMessage(current, currentUserId, message));
+          if (message) setConversations((current) => receiveMessage(current, message));
         });
         client.subscribe("/user/queue/errors", () => setSendFailed(true));
       },
@@ -98,7 +97,7 @@ export default function Chat({ currentUserId, initialConversations, openedSessio
   useEffect(() => {
     if (!unnamedSessionId) return;
     void getBrowserClient()
-      .query({ query: USER_QUERY, variables: { id: otherParticipant(unnamedSessionId, currentUserId) } })
+      .query({ query: CHAT_PARTNER_QUERY, variables: { id: otherParticipant(unnamedSessionId, currentUserId) } })
       .then(({ data }) => data?.getUserById.name ?? "?", () => "?")
       .then((name) => setConversations((current) => nameConversation(current, unnamedSessionId, name)));
   }, [unnamedSessionId, currentUserId]);
@@ -113,8 +112,6 @@ export default function Chat({ currentUserId, initialConversations, openedSessio
       headers: { SESSION_ID: selected.sessionId },
       body: JSON.stringify({ content: draft.trim() }),
     });
-    const message = { senderId: currentUserId, content: draft, dateSent: new Date().toISOString() };
-    setConversations((current) => appendMessage(current, selected.sessionId, message));
     setDraft("");
     setSendFailed(false);
   };
