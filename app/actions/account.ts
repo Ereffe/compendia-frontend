@@ -2,7 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 
-import { isAuthRejected, isEmailTakenError } from "@/lib/graphqlErrors";
+import { getGraphqlClassification, isAuthRejected, isEmailTakenError } from "@/lib/graphqlErrors";
 import { actionIdSchema, emailSchema, nameSchema, newPasswordSchema } from "@/lib/schemas";
 import { parseInput } from "@/lib/validation";
 import { getServerClient } from "@/lib/server/apollo";
@@ -18,6 +18,9 @@ import type { ActionResult } from "@/types/articles";
 import type { ErrorKey } from "@/types/errors";
 
 const failureKey = (error: unknown, fallback: ErrorKey): ErrorKey => (isAuthRejected(error) ? "sessionExpired" : fallback);
+
+const actionLinkFailureKey = (error: unknown, fallback: ErrorKey): ErrorKey =>
+    getGraphqlClassification(error) === "NOT_FOUND" ? "invalidActionLink" : fallback;
 
 export async function changeNameAction(name: string): Promise<ActionResult<{ name: string }>> {
     const accessToken = await getAccessToken();
@@ -82,7 +85,7 @@ export async function confirmEmailChangeAction(actionId: string): Promise<Action
         return { ok: true, data: null };
     } catch (error) {
         console.error("confirmEmailChangeAction failed:", error);
-        return { ok: false, error: isEmailTakenError(error) ? "emailAlreadyTaken" : "changeEmailFailed" };
+        return { ok: false, error: isEmailTakenError(error) ? "emailAlreadyTaken" : actionLinkFailureKey(error, "changeEmailFailed") };
     }
 }
 
@@ -106,6 +109,6 @@ export async function confirmPasswordChangeAction(
         return { ok: true, data: null };
     } catch (error) {
         console.error("confirmPasswordChangeAction failed:", error);
-        return { ok: false, error: "changePasswordFailed" };
+        return { ok: false, error: actionLinkFailureKey(error, "changePasswordFailed") };
     }
 }
