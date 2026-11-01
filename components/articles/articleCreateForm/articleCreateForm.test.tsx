@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { redirect } from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { renderWithIntl } from "@/test/renderWithIntl";
@@ -94,6 +95,15 @@ const referenceList = () => screen.getByRole("list", { name: "Źródła" });
 const addDois = async (user: ReturnType<typeof userEvent.setup>, value: string) => {
     await user.type(referenceInput(), value);
     await user.click(screen.getByRole("button", { name: "Dodaj" }));
+};
+
+// What Next rejects a redirecting Server Action's promise with.
+const redirectError = (path: string) => {
+    try {
+        redirect(path);
+    } catch (error) {
+        return error;
+    }
 };
 
 describe("ArticleCreateForm", () => {
@@ -212,6 +222,21 @@ describe("ArticleCreateForm", () => {
         await user.click(screen.getByRole("button", { name: "Utwórz artykuł" }));
 
         expect(createArticleAction).toHaveBeenCalledWith(expect.objectContaining({ references: ["10.1000/c", "10.1000/b"] }));
+    });
+
+    it("shows no error while the action redirects to the new article", async () => {
+        const user = userEvent.setup();
+        createArticleAction.mockRejectedValue(redirectError("/articles/abc123?notice=articleCreated"));
+
+        renderWithIntl(<ArticleCreateForm />);
+
+        await user.type(screen.getByLabelText("Tytuł"), "Tytuł");
+        await user.type(screen.getByLabelText("markdown-editor"), "Treść");
+        await user.click(screen.getByRole("button", { name: "Utwórz artykuł" }));
+
+        await waitFor(() => expect(createArticleAction).toHaveBeenCalled());
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Tworzenie/ })).toBeDisabled();
     });
 
     it("shows the server error when creation fails", async () => {

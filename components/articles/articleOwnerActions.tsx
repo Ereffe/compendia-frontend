@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { deleteArticleAction } from "@/app/actions/articles";
 import ConfirmDeleteDialog from "@/components/confirmDeleteDialog";
+import { isNavigationError } from "@/lib/navigationError";
 import { Button } from "@/components/ui/button";
 import type { ErrorKey } from "@/types/errors";
 
@@ -33,7 +34,8 @@ export default function ArticleOwnerActions({ articleId }: Readonly<{ articleId:
         setError(result.error);
         setIsDeleting(false);
       }
-    } catch {
+    } catch (error) {
+      if (isNavigationError(error)) return;
       setError("deleteArticleFailed");
       setIsDeleting(false);
     }

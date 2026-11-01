@@ -8,6 +8,7 @@ import { type FileRejection, useDropzone } from "react-dropzone";
 import { getPdfImportStatusAction, type PdfImportProgress } from "@/app/actions/pdfImport";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { isNavigationError } from "@/lib/navigationError";
 import { PDF_ACCEPT, PDF_MAX_BYTES, validatePdfFile } from "@/lib/pdfFile";
 import { cn } from "@/lib/utils";
 import type { ErrorKey } from "@/types/errors";
@@ -66,7 +67,7 @@ export default function PdfDropzone({ file, onFileChange, jobId, onJobError, dis
     let timer: ReturnType<typeof setTimeout>;
 
     const poll = async () => {
-      const result = await getPdfImportStatusAction(jobId).catch(() => null);
+      const result = await getPdfImportStatusAction(jobId).catch((error: unknown) => (isNavigationError(error) ? undefined : null));
       if (!active || result === undefined) return;
       if (result?.ok) {
         failures = 0;
