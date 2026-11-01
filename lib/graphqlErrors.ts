@@ -10,7 +10,7 @@ export const getGraphqlClassification = (error: unknown): string | null => {
     return typeof classification === "string" ? classification : null;
 };
 
-/** NOT_FOUND, or BAD_REQUEST from the backend's article-id format validator. */
+/** NOT_FOUND, or BAD_REQUEST from the backend's id format validators or a DOI it can't resolve (`fetchDoiRecord` caches those). */
 export const isNotFoundError = (error: unknown): boolean => {
     const classification = getGraphqlClassification(error);
     return classification === "NOT_FOUND" || classification === "BAD_REQUEST";
@@ -33,6 +33,8 @@ export const toReferenceErrorKey = (error: unknown): ErrorKey | null => {
 };
 
 export const isEmailTakenError = (error: unknown): boolean => getGraphqlCode(error) === "EMAIL_TAKEN";
+
+export const isTagsUnavailable = (error: unknown): boolean => getGraphqlCode(error) === "TAGS_UNAVAILABLE";
 
 export const isAuthRejected = (error: unknown): boolean =>
     (ServerError.is(error) && (error.statusCode === 401 || error.statusCode === 403)) ||

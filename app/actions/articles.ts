@@ -5,7 +5,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 
 import { articleImages } from "@/lib/articleContent";
 import { withNotice } from "@/lib/notices";
-import { toErrorKey, toReferenceErrorKey } from "@/lib/graphqlErrors";
+import { isTagsUnavailable, toErrorKey, toReferenceErrorKey } from "@/lib/graphqlErrors";
 import { articleIdSchema, createArticleSchema, editArticleSchema } from "@/lib/schemas";
 import { parseInput } from "@/lib/validation";
 import { type Vote, voteSchema } from "@/lib/votes";
@@ -14,6 +14,7 @@ import {
     ADD_ARTICLE_MUTATION,
     DELETE_ARTICLE_MUTATION,
     EDIT_ARTICLE_MUTATION,
+    GENERATE_ARTICLE_TAGS_MUTATION,
     LINK_ASSET_MUTATION,
     RATE_ARTICLE_MUTATION,
     UNRATE_ARTICLE_MUTATION,
@@ -145,5 +146,19 @@ export async function rateArticleAction(articleId: string, vote: Vote): Promise<
         unstable_rethrow(error);
         console.error("rateArticleAction failed:", error);
         return { ok: false, error: toErrorKey(error, "rateArticleFailed") };
+    }
+}
+
+export async function generateArticleTagsAction(articleId: string): Promise<ActionResult<string[]>> {
+    const accessToken = await getAccessToken();
+    if (!accessToken) return { ok: false, error: "notSignedIn" };
+    if (!articleIdSchema.safeParse(articleId).success) return { ok: false, error: "notFound" };
+
+    try {
+        return { ok: true, data: (await authedMutate(accessToken, GENERATE_ARTICLE_TAGS_MUTATION, { articleId })).generateArticleTags.tags };
+    } catch (error) {
+        unstable_rethrow(error);
+        console.error("generateArticleTagsAction failed:", error);
+        return { ok: false, error: isTagsUnavailable(error) ? "tagsUnavailable" : toErrorKey(error, "generateTagsFailed") };
     }
 }

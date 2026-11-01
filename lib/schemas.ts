@@ -82,6 +82,12 @@ export const imageUploadSchema = z.object({ image: fileSchema("imageInvalidType"
 
 export const userIdSchema = z.uuid(err("notFound"));
 
+export const TAG_MAX_LENGTH = 30;
+
+export const tagSchema = requiredString("notFound").max(TAG_MAX_LENGTH, err("notFound"));
+
+export const notificationIdSchema = z.string(err("notFound")).regex(/^[1-9]\d{0,9}$/, err("notFound"));
+
 export const jobIdSchema = z.uuid(err("pdfImportLost"));
 
 export const assetIdSchema = z.uuid(err("imageUploadFailed"));

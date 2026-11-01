@@ -8,6 +8,7 @@ import "katex/dist/katex.min.css";
 import ArticleCitation from "@/components/articles/articleCitation";
 import ArticleComments from "@/components/articles/articleComments/articleComments";
 import ArticleOwnerActions from "@/components/articles/articleOwnerActions";
+import ArticleTags from "@/components/articles/articleTags";
 import ArticleRating from "@/components/articles/articleRating/articleRating";
 import ArticleReferences from "@/components/articles/articleReferences";
 import ArticleGraphContainer from "@/components/articles/articleGraph/ArticleGraphContainer";
@@ -142,6 +143,7 @@ export default async function ArticlePage({
               ) : null}
             </p>
             {isAuthor ? <ArticleOwnerActions articleId={article.id} /> : null}
+            <ArticleTags articleId={article.id} tags={article.tags} isAuthor={isAuthor} />
           </header>
 
           {sections.length >= 3 ? (

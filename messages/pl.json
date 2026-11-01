@@ -26,7 +26,8 @@
     "openMenu": "Otwórz menu",
     "navigation": "Nawigacja",
     "account": "Twoje konto",
-    "accountOf": "Konto: {name}"
+    "accountOf": "Konto: {name}",
+    "notifications": "{count, plural, =0 {Powiadomienia} one {Powiadomienia, # nieprzeczytane} few {Powiadomienia, # nieprzeczytane} many {Powiadomienia, # nieprzeczytanych} other {Powiadomienia, # nieprzeczytanych}}"
   },
   "users": {
     "title": "Użytkownicy",
@@ -42,7 +43,10 @@
     "createFirst": "Utwórz pierwszy artykuł",
     "showAll": "Pokaż wszystkich użytkowników",
     "noOwnArticles": "Nie masz jeszcze opublikowanych artykułów.",
-    "sendMessage": "Napisz wiadomość"
+    "sendMessage": "Napisz wiadomość",
+    "followers": "Obserwujący: {count}",
+    "following": "Obserwowani: {count}",
+    "memberSince": "Konto od {date}"
   },
   "chat": {
     "title": "Wiadomości",
@@ -274,7 +278,7 @@
             "rozpatrywania zgłoszeń, odwołań i reklamacji oraz wypełniania obowiązków prawnych, w tym wynikających z aktu o usługach cyfrowych (art. 6 ust. 1 lit. c RODO)."
           ],
           "Imię Użytkownika, jego rola, artykuły i komentarze są widoczne dla innych Użytkowników. Adres e-mail nie jest wyświetlany publicznie. Odbiorcami danych mogą być podmioty przetwarzające je na zlecenie Operatora: dostawca serwera, na którym działa Serwis, oraz dostawca poczty elektronicznej, za pośrednictwem którego wysyłane są wiadomości dotyczące Konta (np. reset hasła lub potwierdzenie zmiany adresu). Jeżeli którykolwiek z nich przekazuje dane poza Europejski Obszar Gospodarczy, odbywa się to na podstawie standardowych klauzul umownych lub decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony.",
-          "Podgląd bibliografii i graf cytowań są pobierane przez przeglądarkę Użytkownika bezpośrednio z serwisów doi.org, Crossref i DataCite. Serwisy te otrzymują wtedy adres IP Użytkownika oraz identyfikatory DOI, których dotyczy zapytanie, i przetwarzają je jako odrębni administratorzy, zgodnie z własnymi politykami prywatności.",
+          "Na potrzeby podglądu bibliografii i grafu cytowań serwer Serwisu wyszukuje identyfikatory DOI w serwisach Crossref i DataCite. Przeglądarka Użytkownika nie łączy się z tymi serwisami, a otrzymują one wyłącznie identyfikatory DOI, bez danych Użytkownika.",
           "Dane są przechowywane przez czas istnienia Konta, a po jego usunięciu – przez okres przedawnienia ewentualnych roszczeń lub krócej, jeśli nie są już potrzebne. Dane techniczne są przechowywane tylko tak długo, jak jest to potrzebne do zapewnienia bezpieczeństwa Serwisu. Operator nie podejmuje wobec Użytkowników decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, w tym profilowaniu.",
           "Użytkownik ma prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz wniesienia sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie. Ma też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych. Podanie danych jest dobrowolne, ale niezbędne do założenia Konta."
         ]
@@ -332,26 +336,37 @@
     "titles": {
       "newest": "Najnowsze artykuły",
       "top": "Najlepiej oceniane",
-      "mostRated": "Najczęściej oceniane"
+      "mostRated": "Najczęściej oceniane",
+      "followed": "Z obserwowanych tagów"
     },
     "descriptions": {
       "newest": "Ostatnio opublikowane artykuły, od najnowszego.",
       "top": "Artykuły, które czytelnicy ocenili najlepiej: najwięcej głosów pozytywnych po odjęciu negatywnych.",
-      "mostRated": "Artykuły, o których czytelnicy mają najwięcej do powiedzenia: najwięcej oddanych głosów."
+      "mostRated": "Artykuły, o których czytelnicy mają najwięcej do powiedzenia: najwięcej oddanych głosów.",
+      "followed": "Najnowsze artykuły z tagami, które obserwujesz."
     },
     "sortLabel": "Sortuj",
     "sorts": {
       "newest": "Najnowsze",
       "top": "Najlepsze",
-      "mostRated": "Najwięcej ocen"
+      "mostRated": "Najwięcej ocen",
+      "followed": "Obserwowane tagi"
     },
     "levelLabel": "Poziom",
     "allLevels": "Wszystkie",
-    "emptyFiltered": "Brak artykułów na tym poziomie.",
+    "emptyFiltered": "Brak artykułów spełniających te filtry.",
     "emptyRated": "Żaden artykuł spełniający te kryteria nie ma jeszcze ocen.",
     "ratingSummary": "Oceny: {positive} pozytywnych, {negative} negatywnych",
     "commentCount": "{count, plural, =0 {Brak komentarzy} one {# komentarz} few {# komentarze} many {# komentarzy} other {# komentarza}}",
-    "createFirst": "Utwórz pierwszy artykuł"
+    "createFirst": "Utwórz pierwszy artykuł",
+    "authorLabel": "Autorzy",
+    "authorRoles": {
+      "STUDENT": "Studenci",
+      "PROFESSOR": "Profesorowie"
+    },
+    "emptyFollowed": "Brak nowych artykułów z obserwowanymi tagami.",
+    "emptyNoFollowedTags": "Nie obserwujesz jeszcze żadnych tagów. Otwórz tag artykułu i kliknij „Obserwuj”.",
+    "allAuthors": "Wszyscy"
   },
   "archive": {
     "title": "Wszystkie artykuły",
@@ -647,6 +662,10 @@
     "imageUploadFailed": "Nie udało się wysłać obrazu. Spróbuj ponownie.",
     "imageUploadBusy": "Serwer jest teraz zajęty. Spróbuj wysłać obraz za chwilę.",
     "imageUploadPending": "Poczekaj, aż wszystkie obrazy zostaną wysłane.",
+    "followFailed": "Nie udało się zmienić obserwowania. Spróbuj ponownie.",
+    "generateTagsFailed": "Nie udało się wygenerować tagów.",
+    "tagsUnavailable": "Generator tagów jest niedostępny. Spróbuj później.",
+    "markReadFailed": "Nie udało się oznaczyć powiadomień jako przeczytanych.",
     "titleTooLong": "Tytuł może mieć najwyżej 200 znaków."
   },
   "references": {
@@ -729,5 +748,27 @@
     "commentDeleted": "Usunięto komentarz.",
     "voteSaved": "Dziękujemy, głos został zapisany.",
     "voteRemoved": "Głos został wycofany."
+  },
+  "follow": {
+    "follow": "Obserwuj",
+    "unfollow": "Przestań obserwować"
+  },
+  "tags": {
+    "label": "Tagi",
+    "generate": "Wygeneruj tagi",
+    "regenerate": "Wygeneruj tagi ponownie",
+    "generating": "Generuję tagi…",
+    "heading": "Tag: #{tag}",
+    "clear": "Usuń tag",
+    "following": "Obserwujesz:"
+  },
+  "notifications": {
+    "title": "Powiadomienia",
+    "description": "Nowe artykuły osób, które obserwujesz.",
+    "empty": "Brak powiadomień. Obserwuj innych, żeby dowiadywać się o ich nowych artykułach.",
+    "findPeople": "Znajdź osoby",
+    "markAllRead": "Oznacz wszystkie jako przeczytane",
+    "unread": "Nieprzeczytane:",
+    "newArticle": "Nowy artykuł od {author}:"
   }
 }

@@ -26,7 +26,8 @@
     "openMenu": "Open menu",
     "navigation": "Navigation",
     "account": "Your account",
-    "accountOf": "Account: {name}"
+    "accountOf": "Account: {name}",
+    "notifications": "{count, plural, =0 {Notifications} other {Notifications, # unread}}"
   },
   "users": {
     "title": "Users",
@@ -42,7 +43,10 @@
     "createFirst": "Create the first article",
     "showAll": "Show all users",
     "noOwnArticles": "You haven’t published any articles yet.",
-    "sendMessage": "Send message"
+    "sendMessage": "Send message",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "following": "{count} following",
+    "memberSince": "Member since {date}"
   },
   "chat": {
     "title": "Messages",
@@ -274,7 +278,7 @@
             "handle reports, appeals and complaints and meet legal obligations, including those under the Digital Services Act (Article 6(1)(c) GDPR)."
           ],
           "Your name, role, articles and comments are visible to other Users. Your e-mail address is not shown publicly. Data may be disclosed to processors acting on the Operator's behalf: the provider of the server the Service runs on and the e-mail provider used to send Account e-mails (such as password resets or confirmations of an address change). If any of them transfers data outside the European Economic Area, this is based on standard contractual clauses or a European Commission adequacy decision.",
-          "Bibliography previews and the citation graph are fetched by your browser directly from doi.org, Crossref and DataCite. These services then receive your IP address and the DOI identifiers requested, and process them as separate controllers under their own privacy policies.",
+          "For bibliography previews and the citation graph, the Service's server looks up the DOI identifiers in Crossref and DataCite. Your browser doesn't contact these services, and they receive only the DOI identifiers, not your data.",
           "Data is kept for as long as the Account exists and, after it is deleted, for the limitation period of any claims, or for less if it is no longer needed. Technical data is kept only as long as needed to keep the Service secure. The Operator does not make decisions about Users based solely on automated processing, including profiling.",
           "You have the right to access your data and to have it rectified, erased, restricted or transferred, and to object to processing based on legitimate interest. You also have the right to lodge a complaint with the President of the Polish Personal Data Protection Office (UODO). Providing data is voluntary but necessary to create an Account."
         ]
@@ -332,26 +336,37 @@
     "titles": {
       "newest": "Newest articles",
       "top": "Top rated",
-      "mostRated": "Most rated"
+      "mostRated": "Most rated",
+      "followed": "From followed tags"
     },
     "descriptions": {
       "newest": "Recently published articles, newest first.",
       "top": "The articles readers rated best: most positive votes after subtracting negative ones.",
-      "mostRated": "The articles readers have the most to say about: the most votes cast."
+      "mostRated": "The articles readers have the most to say about: the most votes cast.",
+      "followed": "Recent articles on the tags you follow."
     },
     "sortLabel": "Sort",
     "sorts": {
       "newest": "Newest",
       "top": "Top",
-      "mostRated": "Most votes"
+      "mostRated": "Most votes",
+      "followed": "Followed tags"
     },
     "levelLabel": "Level",
     "allLevels": "All",
-    "emptyFiltered": "No articles at this level.",
+    "emptyFiltered": "No articles match these filters.",
     "emptyRated": "No article matching these filters has been rated yet.",
     "ratingSummary": "Ratings: {positive} positive, {negative} negative",
     "commentCount": "{count, plural, =0 {No comments} one {# comment} other {# comments}}",
-    "createFirst": "Create the first article"
+    "createFirst": "Create the first article",
+    "authorLabel": "Authors",
+    "authorRoles": {
+      "STUDENT": "Students",
+      "PROFESSOR": "Professors"
+    },
+    "emptyFollowed": "No recent articles on the tags you follow.",
+    "emptyNoFollowedTags": "You don’t follow any tags yet. Open an article’s tag and click “Follow”.",
+    "allAuthors": "All"
   },
   "archive": {
     "title": "All articles",
@@ -647,6 +662,10 @@
     "imageUploadFailed": "Couldn't upload the image. Please try again.",
     "imageUploadBusy": "The server is busy right now. Try uploading the image again in a moment.",
     "imageUploadPending": "Wait until all images have finished uploading.",
+    "followFailed": "Couldn’t change following. Try again.",
+    "generateTagsFailed": "Couldn’t generate tags.",
+    "tagsUnavailable": "The tag generator is unavailable. Try again later.",
+    "markReadFailed": "Couldn’t mark notifications as read.",
     "titleTooLong": "The title can be at most 200 characters long."
   },
   "references": {
@@ -729,5 +748,27 @@
     "commentDeleted": "Comment deleted.",
     "voteSaved": "Thanks, your vote has been saved.",
     "voteRemoved": "Your vote has been removed."
+  },
+  "follow": {
+    "follow": "Follow",
+    "unfollow": "Unfollow"
+  },
+  "tags": {
+    "label": "Tags",
+    "generate": "Generate tags",
+    "regenerate": "Generate tags again",
+    "generating": "Generating tags…",
+    "heading": "Tag: #{tag}",
+    "clear": "Clear tag",
+    "following": "You follow:"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "description": "New articles from people you follow.",
+    "empty": "No notifications. Follow people to hear about their new articles.",
+    "findPeople": "Find people",
+    "markAllRead": "Mark all as read",
+    "unread": "Unread:",
+    "newArticle": "New article from {author}:"
   }
 }

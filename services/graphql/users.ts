@@ -54,6 +54,10 @@ export const USER_QUERY = graphql(`
             id
             name
             role
+            dateCreated
+            followersCount
+            followingCount
+            isFollowing
         }
     }
 `);
@@ -75,5 +79,17 @@ export const ACTION_DETAILS_QUERY = graphql(`
         getActionDetails(actionId: $actionId) {
             type
         }
+    }
+`);
+
+export const FOLLOW_USER_MUTATION = graphql(`
+    mutation FollowUser($userId: ID!) {
+        followUser(userId: $userId)
+    }
+`);
+
+export const UNFOLLOW_USER_MUTATION = graphql(`
+    mutation UnfollowUser($userId: ID!) {
+        unfollowUser(userId: $userId)
     }
 `);

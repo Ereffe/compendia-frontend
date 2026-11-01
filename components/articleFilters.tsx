@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import { ARTICLE_SORTS, type ArticleFilters as Filters, articleFiltersHref } from "@/lib/articleFilters";
+import { ARTICLE_SORTS, AUTHOR_ROLES, type ArticleFilters as Filters, articleFiltersHref } from "@/lib/articleFilters";
 import { cn } from "@/lib/utils";
 import type { ArticleComplexity } from "@/types/articles";
 
@@ -47,13 +47,28 @@ export default async function ArticleFilters({ filters }: Readonly<{ filters: Fi
           </Option>
         ))}
       </FilterRow>
-      <FilterRow label={t("articles.levelLabel")}>
-        {LEVELS.map((level) => (
-          <Option key={level ?? "all"} href={articleFiltersHref({ ...filters, level })} active={filters.level === level}>
-            {level ? t(`complexity.${level}`) : t("articles.allLevels")}
-          </Option>
-        ))}
-      </FilterRow>
+      {filters.sort === "followed" ? null : (
+        <>
+          <FilterRow label={t("articles.levelLabel")}>
+            {LEVELS.map((level) => (
+              <Option key={level ?? "all"} href={articleFiltersHref({ ...filters, level })} active={filters.level === level}>
+                {level ? t(`complexity.${level}`) : t("articles.allLevels")}
+              </Option>
+            ))}
+          </FilterRow>
+          <FilterRow label={t("articles.authorLabel")}>
+            {[null, ...AUTHOR_ROLES].map((authorRole) => (
+              <Option
+                key={authorRole ?? "all"}
+                href={articleFiltersHref({ ...filters, authorRole })}
+                active={filters.authorRole === authorRole}
+              >
+                {authorRole ? t(`articles.authorRoles.${authorRole}`) : t("articles.allAuthors")}
+              </Option>
+            ))}
+          </FilterRow>
+        </>
+      )}
     </div>
   );
 }
