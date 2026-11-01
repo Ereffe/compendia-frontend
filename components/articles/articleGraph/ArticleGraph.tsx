@@ -22,18 +22,14 @@ import { GraphCanvasSkeleton, LoadingRegion } from "@/components/skeletons";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import getBrowserClient from "@/lib/apolloBrowser";
 import { cn } from "@/lib/utils";
-import { SCIENCE_ARTICLE_GRAPH_QUERY } from "@/services/graphql/graph";
 import {
     buildGraphElements,
     type CytoscapeNodeData,
     getGraphStats,
     buildCitationGraph,
     type DoiRecord,
-    type GraphNode,
     MAX_DOI_LOOKUPS,
-    normalizeGraph,
     pickNextLookup,
     radialPositions,
     type NodeKind,
@@ -53,50 +49,13 @@ const LEVELS = Array.from({ length: MAX_GRAPH_LEVEL - MIN_GRAPH_LEVEL + 1 }, (_,
 
 const clampLevel = (level: number) => Math.min(MAX_GRAPH_LEVEL, Math.max(MIN_GRAPH_LEVEL, level));
 
-async function queryBackendGraph(doi: string) {
-    const res = await getBrowserClient().query({ query: SCIENCE_ARTICLE_GRAPH_QUERY, variables: { doi, level: 1 } });
-    return normalizeGraph(res.data ?? null)?.scienceArticleGraph ?? null;
-}
-
-type LoadedRecord = { record: DoiRecord; fallbackNodes: GraphNode[] };
-
-// Papers without references in Crossref (e.g. arXiv) fall back to the backend graph, one level only.
-async function loadRecord(doi: string, isRoot: boolean): Promise<LoadedRecord> {
-    const record = await fetchDoiRecord(doi);
-    if (!isRoot || record.references.length > 0) return { record, fallbackNodes: [] };
-    try {
-        const graph = await queryBackendGraph(doi);
-        if (!graph) return { record, fallbackNodes: [] };
-        const rootId = toNodeId(doi);
-        const nodes = graph.nodes.filter((node) => node.title);
-        return {
-            record: {
-                node: record.node ?? nodes.find((node) => toNodeId(node.doi) === rootId) ?? null,
-                references: graph.edges.filter((edge) => toNodeId(edge.first) === rootId).map((edge) => edge.second),
-            },
-            fallbackNodes: nodes,
-        };
-    } catch (err) {
-        console.error("Citation graph fallback query failed:", err);
-        return { record, fallbackNodes: [] };
-    }
-}
-
-function useRecordLoader(
-    nextLookup: string | null,
-    rootId: string,
-    setRecords: Dispatch<SetStateAction<ReadonlyMap<string, DoiRecord>>>,
-    setFallbackNodes: Dispatch<SetStateAction<ReadonlyMap<string, GraphNode>>>,
-) {
+function useRecordLoader(nextLookup: string | null, setRecords: Dispatch<SetStateAction<ReadonlyMap<string, DoiRecord>>>) {
     useEffect(() => {
         if (!nextLookup) return;
-        void loadRecord(nextLookup, toNodeId(nextLookup) === rootId).then(({ record, fallbackNodes: found }) => {
+        void fetchDoiRecord(nextLookup).then((record) => {
             setRecords((previous) => new Map(previous).set(toNodeId(nextLookup), record));
-            if (found.length > 0) {
-                setFallbackNodes((previous) => new Map([...previous, ...found.map((node) => [toNodeId(node.doi), node] as const)]));
-            }
         });
-    }, [nextLookup, rootId, setRecords, setFallbackNodes]);
+    }, [nextLookup, setRecords]);
 }
 
 type Hover ={ node: CytoscapeNodeData; x: number; y: number };
@@ -167,7 +126,6 @@ export default function ArticleGraph({ doi, initialLevel = 2 }: Readonly<{ doi: 
     const [level, setLevel] = useState(() => clampLevel(initialLevel));
     const [layoutName, setLayoutName] = useState<GraphLayoutName>("concentric");
     const [records, setRecords] = useState<ReadonlyMap<string, DoiRecord>>(() => new Map());
-    const [fallbackNodes, setFallbackNodes] = useState<ReadonlyMap<string, GraphNode>>(() => new Map());
     const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [hover, setHover] = useState<Hover | null>(null);
@@ -175,13 +133,13 @@ export default function ArticleGraph({ doi, initialLevel = 2 }: Readonly<{ doi: 
     const cyRef = useRef<cytoscape.Core | null>(null);
 
     const rootId = toNodeId(doi);
-    const citation = useMemo(() => buildCitationGraph(doi, records, level, expanded, fallbackNodes), [doi, records, level, expanded, fallbackNodes]);
+    const citation = useMemo(() => buildCitationGraph(doi, records, level, expanded), [doi, records, level, expanded]);
     const elements = useMemo(() => buildGraphElements(citation.graph, doi), [citation.graph, doi]);
     const stats = useMemo(() => getGraphStats(elements), [elements]);
     const selectedNode = selectedId ? (elements.find((element) => element.data.id === selectedId)?.data as CytoscapeNodeData | undefined) ?? null : null;
     const nextLookup = pickNextLookup(elements, records, selectedId);
 
-    useRecordLoader(nextLookup, rootId, setRecords, setFallbackNodes);
+    useRecordLoader(nextLookup, setRecords);
 
     const rootRecord = records.get(rootId);
     const budgetLeft = records.size < MAX_DOI_LOOKUPS;
@@ -195,7 +153,6 @@ export default function ArticleGraph({ doi, initialLevel = 2 }: Readonly<{ doi: 
     const refresh = () => {
         clearDoiRecordCache();
         setRecords(new Map());
-        setFallbackNodes(new Map());
         setExpanded(new Set());
         setSelectedId(null);
     };

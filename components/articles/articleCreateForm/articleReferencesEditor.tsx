@@ -47,7 +47,7 @@ export default function ArticleReferencesEditor({
   const [addError, setAddError] = useState<ErrorKey | null>(null);
   const nextToLoad = references.find((doi) => !(toNodeId(doi) in records));
 
-  // Crossref allows one request at a time, so previews load one by one.
+  // One at a time: fetchDoiRecord spaces lookups to stay under the backend's GraphQL rate limit.
   useEffect(() => {
     if (!nextToLoad) return;
     let active = true;
