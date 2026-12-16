@@ -300,6 +300,7 @@ export default function ArticleCreateForm({ initialScientific = false, article, 
               height={isMobile ? 300 : 520}
               hideToolbar={editorLocked}
               visibleDragbar={false}
+              defaultTabEnable
               previewOptions={{
                 urlTransform: articleUrlTransform,
                 remarkPlugins: mathRemarkPlugins,
