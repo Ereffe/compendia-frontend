@@ -14,6 +14,7 @@ export type ArticleDraft = {
 
 export const DRAFT_SAVE_DELAY_MS = 800;
 
+// Old brand kept so drafts already saved in browsers stay readable.
 const DRAFT_KEY_PREFIX = "compendia:article-draft:";
 
 export const getDraftKey = (userKey: string | null): string | null => (userKey ? `${DRAFT_KEY_PREFIX}${userKey}` : null);

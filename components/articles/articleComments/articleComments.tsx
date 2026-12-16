@@ -4,7 +4,7 @@ import { type ReactNode, type SyntheticEvent, useCallback, useMemo, useState } f
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Pencil, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
+import { MessageSquare, Pencil, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import type { CommentItem } from "@/types/comments";
@@ -15,14 +15,14 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/articles/articleReferences";
 import { Textarea } from "@/components/ui/textarea";
 import UserAvatar from "@/components/userAvatar";
+import { COMMENT_SORTS, commentsHref, type CommentSort } from "@/lib/commentSort";
+import { COMMENT_MAX_LENGTH } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
-import { COMMENTS_PAGE_SIZE } from "@/services/graphql/articles";
 import {
     buildCommentTree,
     countComments,
     createDeleteCommentHandler,
     createEditCommentHandler,
-    createLoadMoreCommentsHandler,
     createRateCommentHandler,
     createSubmitCommentHandler,
     findComment,
@@ -36,12 +36,15 @@ type ArticleCommentsProps = Readonly<{
     articleId: string;
     initialComments: CommentItem[];
     totalCount?: number;
+    sort: CommentSort;
+    pagination?: ReactNode;
 }>;
 
-export default function ArticleComments({ articleId, initialComments, totalCount }: ArticleCommentsProps) {
+export default function ArticleComments({ articleId, initialComments, totalCount, sort, pagination }: ArticleCommentsProps) {
     const t = useTranslations("comments");
     const tErrors = useTranslations("errors");
     const tToasts = useTranslations("toasts");
+    const tUsers = useTranslations("users");
     const format = useFormatter();
     const { data: session, status } = useSession();
     const isLoading = status === "loading";
@@ -62,36 +65,17 @@ export default function ArticleComments({ articleId, initialComments, totalCount
     const [commentToDelete, setCommentToDelete] = useState<CommentItem | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState<ErrorKey | null>(null);
-    const [deletedCount, setDeletedCount] = useState(0);
-    const [serverTotal, setServerTotal] = useState(totalCount ?? initialComments.length);
-    const [nextPage, setNextPage] = useState(1);
-    const [isLoadingMore, setIsLoadingMore] = useState(false);
-    const [loadError, setLoadError] = useState<ErrorKey | null>(null);
+    const [countChange, setCountChange] = useState(0);
 
     const [shownInitial, setShownInitial] = useState(initialComments);
     if (shownInitial !== initialComments) {
         setShownInitial(initialComments);
         setComments(buildCommentTree(initialComments));
-        setServerTotal(totalCount ?? initialComments.length);
-        setNextPage(1);
-        setDeletedCount(0);
+        setCountChange(0);
     }
 
-    const totalComments = useMemo(() => countComments(comments), [comments]);
-    const remainingTotal = serverTotal - deletedCount;
-    const displayedTotal = Math.max(totalComments, remainingTotal);
-    const hasMore = nextPage * COMMENTS_PAGE_SIZE < serverTotal;
-
-    const loadMore = createLoadMoreCommentsHandler({
-        articleId,
-        nextPage,
-        setNextPage,
-        setServerTotal,
-        setComments,
-        setDeletedCount,
-        setIsLoadingMore,
-        setError: setLoadError,
-    });
+    const serverTotal = totalCount ?? initialComments.length;
+    const displayedTotal = serverTotal + countChange;
 
     let sessionLabel = "";
     if (isLoading) sessionLabel = t("checkingSession");
@@ -135,6 +119,7 @@ export default function ArticleComments({ articleId, initialComments, totalCount
         });
 
         if (didSubmit) {
+            setCountChange((count) => count + 1);
             setContent("");
             toast.success(tToasts("commentAdded"));
         }
@@ -160,6 +145,7 @@ export default function ArticleComments({ articleId, initialComments, totalCount
         });
 
         if (didSubmit) {
+            setCountChange((count) => count + 1);
             setReplyDrafts((currentDrafts) => ({
                 ...currentDrafts,
                 [parentCommentId]: "",
@@ -177,7 +163,7 @@ export default function ArticleComments({ articleId, initialComments, totalCount
 
     const deleteComment = createDeleteCommentHandler({
         setComments,
-        onDeleted: (removedCount) => setDeletedCount((count) => count + removedCount),
+        onDeleted: (removedCount) => setCountChange((count) => count - removedCount),
         setIsDeleting,
         setError: setDeleteError,
     });
@@ -255,16 +241,29 @@ export default function ArticleComments({ articleId, initialComments, totalCount
         </>
     );
 
+    const renderCounter = (value: string) => (
+        <span
+            className={cn(
+                "text-xs tabular-nums text-muted-foreground",
+                value.length > COMMENT_MAX_LENGTH * 0.9 && "font-medium text-foreground",
+            )}
+        >
+            {t("counter", { count: value.length, max: COMMENT_MAX_LENGTH })}
+        </span>
+    );
+
     const renderReplyForm = (commentId: string) => (
         <form className="mt-3 space-y-3" onSubmit={(event) => handleReplySubmit(event, commentId)}>
             <Textarea
                 value={replyDrafts[commentId] ?? ""}
                 onChange={(event) => handleReplyChange(commentId, event.target.value)}
                 placeholder={t("replyPlaceholder")}
+                maxLength={COMMENT_MAX_LENGTH}
                 className="min-h-20 bg-background text-foreground"
                 disabled={!canComment || isSubmitting}
             />
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-end gap-3">
+                {renderCounter(replyDrafts[commentId] ?? "")}
                 <Button type="submit" size="xs" disabled={isSubmitting || (replyDrafts[commentId] ?? "").trim().length === 0}>
                     {isSubmitting ? t("submitting") : t("submitReply")}
                 </Button>
@@ -278,12 +277,14 @@ export default function ArticleComments({ articleId, initialComments, totalCount
                 value={editDraft}
                 onChange={(event) => setEditDraft(event.target.value)}
                 aria-label={t("editLabel")}
+                maxLength={COMMENT_MAX_LENGTH}
                 className="min-h-20 bg-background text-foreground"
                 disabled={isSavingEdit}
                 autoFocus
             />
             {editError ? <p className="text-sm text-destructive" role="alert">{tErrors(editError)}</p> : null}
-            <div className="flex justify-end gap-2">
+            <div className="flex items-center justify-end gap-2">
+                <span className="mr-auto">{renderCounter(editDraft)}</span>
                 <Button type="button" variant="ghost" size="xs" onClick={cancelEditing} disabled={isSavingEdit}>
                     {t("cancel")}
                 </Button>
@@ -349,6 +350,14 @@ export default function ArticleComments({ articleId, initialComments, totalCount
                             >
                                 {isReplyFormVisible ? t("cancel") : t("reply")}
                             </Button>
+                            {canComment && comment.user.id !== currentUserId ? (
+                                <Button asChild variant="ghost" size="xs" className="px-1.5 text-muted-foreground hover:text-foreground">
+                                    <Link href={`/chat?with=${comment.user.id}`}>
+                                        <MessageSquare />
+                                        {tUsers("sendMessage")}
+                                    </Link>
+                                </Button>
+                            ) : null}
                             {hasReplies ? (
                                 <Button
                                     variant="ghost"
@@ -399,6 +408,24 @@ export default function ArticleComments({ articleId, initialComments, totalCount
     return (
         <div>
             <SectionHeading title={t("title")} meta={t("count", { count: displayedTotal })} />
+            {serverTotal > 1 ? (
+                <nav aria-label={t("sortLabel")} className="mt-3 flex gap-x-5">
+                    {COMMENT_SORTS.map((option) => (
+                        <Link
+                            key={option}
+                            href={commentsHref(articleId, option)}
+                            scroll={false}
+                            aria-current={option === sort ? "true" : undefined}
+                            className={cn(
+                                "text-sm decoration-1 underline-offset-[6px] transition-colors",
+                                option === sort ? "font-medium text-foreground underline" : "text-muted-foreground hover:text-foreground",
+                            )}
+                        >
+                            {t(`sorts.${option}`)}
+                        </Link>
+                    ))}
+                </nav>
+            ) : null}
 
             <form className="mt-6 space-y-3" onSubmit={handleSubmit}>
                 <Textarea
@@ -406,36 +433,28 @@ export default function ArticleComments({ articleId, initialComments, totalCount
                     onChange={(event) => setContent(event.target.value)}
                     placeholder={canComment ? t("placeholder") : t("placeholderSignedOut")}
                     aria-label={t("title")}
+                    maxLength={COMMENT_MAX_LENGTH}
                     className="min-h-24 bg-background text-foreground"
                     disabled={!canComment || isSubmitting}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm text-muted-foreground">{sessionLabel}</p>
-                    <Button type="submit" disabled={!canComment || isSubmitting || content.trim().length === 0}>
-                        {isSubmitting ? t("submitting") : t("submit")}
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        {renderCounter(content)}
+                        <Button type="submit" disabled={!canComment || isSubmitting || content.trim().length === 0}>
+                            {isSubmitting ? t("submitting") : t("submit")}
+                        </Button>
+                    </div>
                 </div>
                 {error ? <p className="text-sm text-destructive" role="alert">{tErrors(error)}</p> : null}
             </form>
 
-            <div className="mt-8 divide-y divide-border border-t border-border">
-                {comments.length === 0 ? (
-                    <p className="py-6 text-sm text-muted-foreground">{t("empty")}</p>
-                ) : (
-                    comments.map((comment) => renderComment(comment))
-                )}
-            </div>
-            {hasMore ? (
-                <div className="mt-4 flex flex-col items-center gap-2">
-                    <p className="text-sm text-muted-foreground">
-                        {t("shownOf", { shown: totalComments, total: displayedTotal })}
-                    </p>
-                    <Button type="button" variant="outline" size="sm" onClick={() => void loadMore()} disabled={isLoadingMore}>
-                        {isLoadingMore ? t("loadingMore") : t("loadMore")}
-                    </Button>
-                    {loadError ? <p className="text-sm text-destructive" role="alert">{tErrors(loadError)}</p> : null}
+            {comments.length > 0 ? (
+                <div className="mt-8 divide-y divide-border border-t border-border">
+                    {comments.map((comment) => renderComment(comment))}
                 </div>
             ) : null}
+            {pagination}
 
             <ConfirmDeleteDialog
                 open={commentToDelete !== null}

@@ -1,22 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { findAuthors, isValidUserId } from "./users";
-
-const ala = { id: "1", name: "Ala Nowak", role: "STUDENT" as const };
-const olek = { id: "2", name: "Olek Kowalski", role: "USER" as const };
-
-describe("findAuthors", () => {
-    it("lists each matching author once with their article count, sorted by name", () => {
-        expect(findAuthors([olek, ala, null, olek], "")).toEqual([
-            { ...ala, articleCount: 1 },
-            { ...olek, articleCount: 2 },
-        ]);
-    });
-
-    it("matches part of the name case-insensitively", () => {
-        expect(findAuthors([ala, olek], "  KOWAL ")).toEqual([{ ...olek, articleCount: 1 }]);
-    });
-});
+import { isValidUserId } from "./users";
 
 describe("isValidUserId", () => {
     it("accepts a UUID and rejects anything else", () => {

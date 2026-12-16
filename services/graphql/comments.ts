@@ -26,32 +26,6 @@ export const ADD_COMMENT_MUTATION = graphql(`
     }
 `);
 
-export const ARTICLE_COMMENTS_QUERY = graphql(`
-    query ArticleComments($articleId: String!, $page: Int!, $size: Int!) {
-        comments(articleId: $articleId, page: $page, size: $size, sortBy: "datePosted", ascending: false) {
-            content {
-                id
-                content
-                datePosted
-                editedAt
-                user {
-                    id
-                    name
-                }
-                rating {
-                    positive
-                    negative
-                }
-                myVote
-                parentComment {
-                    id
-                }
-            }
-            totalElements
-        }
-    }
-`);
-
 export const EDIT_COMMENT_MUTATION = graphql(`
     mutation EditComment($commentId: Int!, $newContent: String!) {
         editComment(commentId: $commentId, newContent: $newContent) {

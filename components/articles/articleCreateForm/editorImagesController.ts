@@ -5,9 +5,9 @@ import { backendAssetPath } from "@/lib/articleContent";
 import { imageAltText, validateImageFile } from "@/lib/imageFile";
 import type { ErrorKey } from "@/types/errors";
 
-const UPLOAD_SCHEME = "compendia-upload:";
+const UPLOAD_SCHEME = "compedia-upload:";
 
-const PLACEHOLDER = /!\[[^\]\n]*\]\(compendia-upload:[a-z0-9]+\)/g;
+const PLACEHOLDER = /!\[[^\]\n]*\]\(compedia-upload:[a-z0-9]+\)/g;
 
 export const uploadPlaceholder = (alt: string, key: string) => `![${alt}](${UPLOAD_SCHEME}${key})`;
 
@@ -25,7 +25,7 @@ export const resolveUploadPlaceholder = (content: string, key: string, url: stri
 
 export const stripUploadPlaceholders = (content: string): string => content.replace(PLACEHOLDER, "");
 
-export const createUploadKey = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+export const createUploadKey = () => `${Date.now().toString(36)}${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
 
 export type TextSelection = { start: number; end: number };
 

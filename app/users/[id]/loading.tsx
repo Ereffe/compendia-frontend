@@ -14,6 +14,7 @@ export default function UserLoading() {
             <Skeleton className="h-8 w-56" />
             <Skeleton className="h-3.5 w-40" />
           </div>
+          <Skeleton className="h-8 w-36 shrink-0 rounded-md" />
         </div>
         <div>
           <Skeleton className="h-7 w-32" />

@@ -13,8 +13,9 @@ export const TITLE_MAX_LENGTH = 200;
 export const MAX_NAME_LENGTH = 200;
 export const MAX_EMAIL_LENGTH = 200;
 export const MIN_PASSWORD_LENGTH = 8;
+export const COMMENT_MAX_LENGTH = 2000;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 const requiredString = (key: ErrorKey) => z.string(err(key)).trim().min(1, err(key));
 
@@ -38,7 +39,7 @@ export const editArticleSchema = createArticleSchema.extend({ references: doiLis
 
 export const commentIdSchema = z.coerce.number(err("notFound")).int(err("notFound")).positive(err("notFound"));
 
-export const commentContentSchema = requiredString("emptyComment");
+export const commentContentSchema = requiredString("emptyComment").max(COMMENT_MAX_LENGTH, err("commentTooLong"));
 
 export const addCommentSchema = z.object({
     articleId: articleIdSchema,
@@ -80,6 +81,12 @@ export const pdfImportSchema = z.object({
 export const imageUploadSchema = z.object({ image: fileSchema("imageInvalidType", validateImageFile) });
 
 export const userIdSchema = z.uuid(err("notFound"));
+
+export const TAG_MAX_LENGTH = 30;
+
+export const tagSchema = requiredString("notFound").max(TAG_MAX_LENGTH, err("notFound"));
+
+export const notificationIdSchema = z.string(err("notFound")).regex(/^[1-9]\d{0,9}$/, err("notFound"));
 
 export const jobIdSchema = z.uuid(err("pdfImportLost"));
 

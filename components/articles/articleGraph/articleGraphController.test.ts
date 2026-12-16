@@ -6,7 +6,6 @@ import {
     buildCitationGraph,
     type DoiRecord,
     normalizeDoi,
-    normalizeGraph,
     pickNextLookup,
     radialPositions,
     MAX_DOI_LOOKUPS,
@@ -83,30 +82,6 @@ describe("normalizeDoi", () => {
     });
 });
 
-describe("normalizeGraph", () => {
-    it("cleans DOIs in nodes and edges and drops titles that are just the raw DOI", () => {
-        const normalized = normalizeGraph({
-            scienceArticleGraph: {
-                nodes: [
-                    { doi: "10.1/a", title: "Paper A", url: "https://freedoi.org/10.1/a" },
-                    { doi: "/10.1/b,", title: "/10.1/b,", url: "https://freedoi.org//10.1/b," },
-                ],
-                edges: [{ first: "10.1/a", second: "/10.1/b," }],
-            },
-        });
-
-        expect(normalized?.scienceArticleGraph.nodes).toEqual([
-            { doi: "10.1/a", title: "Paper A", url: "https://doi.org/10.1/a" },
-            { doi: "10.1/b", title: null, url: "https://doi.org/10.1/b" },
-        ]);
-        expect(normalized?.scienceArticleGraph.edges).toEqual([{ first: "10.1/a", second: "10.1/b" }]);
-
-        const nodes = nodeData(buildGraphElements(normalized, "10.1/a"));
-        expect(nodes.find((node) => node.doi === "10.1/b")?.kind).toBe("missing");
-    });
-});
-
-
 const records = (entries: Record<string, string[] | null>): Map<string, DoiRecord> =>
     new Map(
         Object.entries(entries).map(([doi, references]) => [
@@ -164,17 +139,6 @@ describe("buildCitationGraph", () => {
         const { graph } = buildCitationGraph("10.1/a", loaded, 1, new Set([toNodeId("10.1/b")]));
 
         expect(edgePairs(graph)).toEqual(["10.1/a>10.1/b", "10.1/b>10.1/c"]);
-    });
-
-    it("uses the backend's titles for papers Crossref doesn't know", () => {
-        const loaded = new Map<string, DoiRecord>([[toNodeId("10.1/a"), { node: null, references: ["10.1/b"] }]]);
-        const fallback = new Map([[toNodeId("10.1/b"), { doi: "10.1/b", title: "From backend" }]]);
-        const { graph } = buildCitationGraph("10.1/a", loaded, 1, new Set(), fallback);
-
-        expect(graph.scienceArticleGraph.nodes).toEqual([
-            { doi: "10.1/a", title: null },
-            { doi: "10.1/b", title: "From backend" },
-        ]);
     });
 });
 

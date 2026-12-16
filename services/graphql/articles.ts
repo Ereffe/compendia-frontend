@@ -20,6 +20,8 @@ export const ARTICLES_QUERY = graphql(`
         $sortBy: String
         $ascending: Boolean
         $withCommentCount: Boolean!
+        $tag: String
+        $authorRole: Role
     ) {
         articles(
             search: $search
@@ -28,24 +30,11 @@ export const ARTICLES_QUERY = graphql(`
             size: $size
             sortBy: $sortBy
             ascending: $ascending
+            tag: $tag
+            authorRole: $authorRole
         ) {
             content {
-                id
-                title
-                content
-                datePosted
-                complexity
-                rating {
-                    positive
-                    negative
-                }
-                author {
-                    id
-                    name
-                }
-                comments(page: 0, size: 1) @include(if: $withCommentCount) {
-                    totalElements
-                }
+                ...ArticleSummary
             }
             totalPages
             totalElements
@@ -55,8 +44,73 @@ export const ARTICLES_QUERY = graphql(`
     }
 `);
 
+export const ARTICLE_SUMMARY_FRAGMENT = graphql(`
+    fragment ArticleSummary on Article {
+        id
+        title
+        content
+        datePosted
+        complexity
+        rating {
+            positive
+            negative
+        }
+        author {
+            id
+            name
+        }
+        comments(page: 0, size: 1) @include(if: $withCommentCount) {
+            totalElements
+        }
+    }
+`);
+
+export const FOLLOWED_TAGS_FEED_QUERY = graphql(`
+    query FollowedTagsFeed($size: Int!, $withCommentCount: Boolean!) {
+        followedTagsFeed(page: 0, size: $size) {
+            content {
+                ...ArticleSummary
+            }
+        }
+        followedTags
+    }
+`);
+
+export const FOLLOWED_TAGS_QUERY = graphql(`
+    query FollowedTags {
+        followedTags
+    }
+`);
+
+export const FOLLOW_TAG_MUTATION = graphql(`
+    mutation FollowTag($tag: String!) {
+        followTag(tag: $tag)
+    }
+`);
+
+export const UNFOLLOW_TAG_MUTATION = graphql(`
+    mutation UnfollowTag($tag: String!) {
+        unfollowTag(tag: $tag)
+    }
+`);
+
+export const GENERATE_ARTICLE_TAGS_MUTATION = graphql(`
+    mutation GenerateArticleTags($articleId: ID!) {
+        generateArticleTags(articleId: $articleId) {
+            id
+            tags
+        }
+    }
+`);
+
 export const ARTICLE_QUERY = graphql(`
-    query Article($id: String!, $commentsPage: Int!, $commentsSize: Int!) {
+    query Article(
+        $id: String!
+        $commentsPage: Int!
+        $commentsSize: Int!
+        $commentsSortBy: String!
+        $commentsAscending: Boolean!
+    ) {
         article(id: $id) {
             id
             title
@@ -68,7 +122,8 @@ export const ARTICLE_QUERY = graphql(`
                 negative
             }
             myVote
-            comments(page: $commentsPage, size: $commentsSize, sortBy: "datePosted", ascending: false) {
+            tags
+            comments(page: $commentsPage, size: $commentsSize, sortBy: $commentsSortBy, ascending: $commentsAscending) {
                 content {
                     id
                     content

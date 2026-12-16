@@ -1,38 +1,67 @@
-import { describe, expect, it } from "vitest";
+import { CombinedGraphQLErrors } from "@apollo/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { cslToGraphNode, cslToRecord } from "./doiMetadata";
+import { clearDoiRecordCache, fetchDoiRecord, toDoiRecord } from "./doiMetadata";
 
-describe("cslToGraphNode", () => {
-    it("maps CSL-JSON from doi.org to a graph node", () => {
-        const node = cslToGraphNode("10.1/a", {
-            title: "‘Structure-from-Motion’ <i>photogrammetry</i>",
-            author: [{ given: "M.J.", family: "Westoby" }, { literal: "SfM Consortium" }, {}],
-            abstract: "<jats:p>Short   abstract.</jats:p>",
+const query = vi.fn();
+
+vi.mock("@/lib/apolloBrowser", () => ({ default: () => ({ query }) }));
+
+afterEach(() => {
+    clearDoiRecordCache();
+    vi.clearAllMocks();
+    vi.useRealTimers();
+});
+
+describe("toDoiRecord", () => {
+    it("maps the backend's metadata to a graph node and its references", () => {
+        const record = toDoiRecord("10.1/a", {
+            title: "TiO<sub>2</sub> nanotubes from\n   <jats:italic>Lactobacillus</jats:italic>  acidophilus",
+            authors: ["Wang, J."],
+            description: "Patients aged <65 years and >80 years",
+            references: [{ doi: "10.1/B" }, { doi: "10.1/b." }, null, { doi: "https://doi.org/10.1/c" }, { doi: "10.1/A" }],
         });
 
-        expect(node).toEqual({
-            doi: "10.1/a",
-            title: "‘Structure-from-Motion’ photogrammetry",
-            authors: ["Westoby, M.J.", "SfM Consortium"],
-            description: "Short abstract.",
-            url: "https://doi.org/10.1/a",
+        expect(record).toEqual({
+            node: {
+                doi: "10.1/a",
+                title: "TiO2 nanotubes from Lactobacillus acidophilus",
+                authors: ["Wang, J."],
+                description: "Patients aged <65 years and >80 years",
+                url: "https://doi.org/10.1/a",
+            },
+            references: ["10.1/b", "10.1/c"],
         });
     });
 
-    it("takes the first title from DataCite-style arrays and rejects items without a title", () => {
-        expect(cslToGraphNode("10.1/b", { title: ["Attention Is All You Need"] })?.title).toBe("Attention Is All You Need");
-        expect(cslToGraphNode("10.1/c", { author: [{ family: "X" }] })).toBeNull();
+    it("has no node without a title", () => {
+        expect(toDoiRecord("10.1/a", { title: " ", authors: [], description: null, references: null }).node).toBeNull();
     });
 });
 
-describe("cslToRecord", () => {
-    it("keeps unique, cleaned reference DOIs and drops self-citations", () => {
-        const record = cslToRecord("10.1/a", {
-            title: "Paper",
-            reference: [{ DOI: "10.1/B" }, { DOI: "10.1/b." }, {}, { DOI: "https://doi.org/10.1/c" }, { DOI: "10.1/A" }],
-        });
+describe("fetchDoiRecord", () => {
+    it("caches a DOI the backend can't resolve as an empty record", async () => {
+        query.mockRejectedValue(
+            new CombinedGraphQLErrors({ errors: [{ message: "DOI not found", extensions: { classification: "BAD_REQUEST", code: "DOI_NOT_FOUND" } }] }),
+        );
 
-        expect(record.node?.title).toBe("Paper");
-        expect(record.references).toEqual(["10.1/b", "10.1/c"]);
+        await expect(fetchDoiRecord("10.1/x")).resolves.toEqual({ node: null, references: [] });
+        await fetchDoiRecord("10.1/x");
+        expect(query).toHaveBeenCalledTimes(1);
+    });
+
+    it("retries a failed lookup once and doesn't cache the failure", async () => {
+        vi.useFakeTimers();
+        query.mockRejectedValue(new TypeError("Failed to fetch"));
+
+        const first = fetchDoiRecord("10.1/x");
+        await vi.runAllTimersAsync();
+        await expect(first).resolves.toEqual({ node: null, references: [] });
+        expect(query).toHaveBeenCalledTimes(2);
+
+        const second = fetchDoiRecord("10.1/x");
+        await vi.runAllTimersAsync();
+        await second;
+        expect(query).toHaveBeenCalledTimes(4);
     });
 });

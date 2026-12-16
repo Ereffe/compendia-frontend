@@ -13,15 +13,14 @@ export default function LanguageSwitcher({ className }: Readonly<{ className?: s
   const [isPending, startTransition] = useTransition();
 
   return (
-    <div
-      role="group"
-      aria-label={t("label")}
+    <fieldset
       className={cn(
         "inline-flex items-center text-sm",
         isPending && "opacity-60",
         className,
       )}
     >
+      <legend className="sr-only">{t("label")}</legend>
       {locales.map((locale, index) => {
         const isActive = locale === activeLocale;
         return [
@@ -51,6 +50,6 @@ export default function LanguageSwitcher({ className }: Readonly<{ className?: s
           </button>,
         ];
       })}
-    </div>
+    </fieldset>
   );
 }

@@ -1,6 +1,6 @@
-# Compendia — frontend
+# Compedia — frontend
 
-Compendia is a platform for publishing and discussing educational and scientific articles. Scientific
+Compedia is a platform for publishing and discussing educational and scientific articles. Scientific
 articles carry DOI references and an interactive citation graph. This repository is the web client: a
 Next.js 16 (App Router) app that talks to the Spring Boot backend
 ([compedia-backend](../compedia-backend)) over GraphQL, with REST for authentication, image uploads and
@@ -49,7 +49,7 @@ authenticated write goes through a Server Action.
 ### Requirements
 
 - Node.js 24 (npm 11). Older npm versions reject the lockfile
-- A running Compendia backend, by default at `http://localhost:8080`.
+- A running Compedia backend, by default at `http://localhost:8080`.
 
 ### Run locally
 

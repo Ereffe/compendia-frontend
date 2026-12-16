@@ -157,14 +157,16 @@ export const authOptions: NextAuthOptions = {
         name: { label: "Name", type: "text" },
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
+        termsAccepted: { label: "Terms accepted", type: "text" },
       },
       async authorize(credentials) {
         const mode: AuthMode = credentials?.mode === "register" ? "register" : "login";
         const name = credentials?.name?.trim();
         const email = credentials?.email?.trim();
         const password = credentials?.password;
+        const termsAccepted = credentials?.termsAccepted === "true";
 
-        if (!email || !password || (mode === "register" && !name)) {
+        if (!email || !password || (mode === "register" && (!name || !termsAccepted))) {
           return null;
         }
 
@@ -176,7 +178,7 @@ export const authOptions: NextAuthOptions = {
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify(mode === "register" ? { name, email, password } : { email, password }),
+            body: JSON.stringify(mode === "register" ? { name, email, password, termsAccepted } : { email, password }),
           });
         } catch {
           // Thrown messages are returned to the client as `signIn(...).error`.

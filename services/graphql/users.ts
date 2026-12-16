@@ -54,20 +54,42 @@ export const USER_QUERY = graphql(`
             id
             name
             role
+            dateCreated
+            followersCount
+            followingCount
+            isFollowing
         }
     }
 `);
 
-export const ARTICLE_AUTHORS_QUERY = graphql(`
-    query ArticleAuthors($size: Int!) {
-        articles(page: 0, size: $size) {
+export const SEARCH_USERS_QUERY = graphql(`
+    query SearchUsers($search: String!, $size: Int!) {
+        searchUsers(search: $search, page: 0, size: $size) {
             content {
-                author {
-                    id
-                    name
-                    role
-                }
+                id
+                name
+                role
             }
         }
+    }
+`);
+
+export const ACTION_DETAILS_QUERY = graphql(`
+    query ActionDetails($actionId: String!) {
+        getActionDetails(actionId: $actionId) {
+            type
+        }
+    }
+`);
+
+export const FOLLOW_USER_MUTATION = graphql(`
+    mutation FollowUser($userId: ID!) {
+        followUser(userId: $userId)
+    }
+`);
+
+export const UNFOLLOW_USER_MUTATION = graphql(`
+    mutation UnfollowUser($userId: ID!) {
+        unfollowUser(userId: $userId)
     }
 `);

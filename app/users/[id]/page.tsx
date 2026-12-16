@@ -1,27 +1,18 @@
+import { MessageSquare } from "lucide-react";
 import Link from "next/link";
-import { notFound, unstable_rethrow } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { getFormatter, getTranslations } from "next-intl/server";
 
+import { followUserAction } from "@/app/actions/follows";
 import ArticleCard from "@/components/articleCard";
+import EmptyState from "@/components/emptyState";
+import FollowButton from "@/components/followButton";
 import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/userAvatar";
-import { isNotFoundError } from "@/lib/graphqlErrors";
 import { authedQuery, getCurrentUserId, requireAccessToken } from "@/lib/server/session";
+import { fetchUserById } from "@/lib/server/users";
 import { ALL_ARTICLES_SIZE, isValidUserId } from "@/lib/users";
 import { ARTICLES_QUERY, mapArticleToSearchItem } from "@/services/graphql/articles";
-import { USER_QUERY } from "@/services/graphql/users";
-
-async function fetchUser(id: string, accessToken: string) {
-  try {
-    return (await authedQuery(accessToken, USER_QUERY, { id })).getUserById;
-  } catch (error) {
-    unstable_rethrow(error);
-    if (isNotFoundError(error)) {
-      return null;
-    }
-    throw error;
-  }
-}
 
 async function fetchArticlesBy(id: string, accessToken: string) {
   const data = await authedQuery(accessToken, ARTICLES_QUERY, {
@@ -43,7 +34,7 @@ export default async function UserPage({ params }: Readonly<{ params: Promise<{ 
   }
 
   const [user, articles, currentUserId] = await Promise.all([
-    fetchUser(id, accessToken),
+    fetchUserById(id, accessToken),
     fetchArticlesBy(id, accessToken),
     getCurrentUserId(),
   ]);
@@ -53,6 +44,8 @@ export default async function UserPage({ params }: Readonly<{ params: Promise<{ 
 
   const t = await getTranslations("users");
   const tRoles = await getTranslations("account.roles");
+  const format = await getFormatter();
+  const isOwnProfile = user.id === currentUserId;
 
   return (
     <section className="container-page flex flex-col gap-8 pb-6 pt-10 sm:pt-14">
@@ -64,19 +57,42 @@ export default async function UserPage({ params }: Readonly<{ params: Promise<{ 
             {tRoles(user.role)}
             <span aria-hidden> · </span>
             {t("articleCount", { count: articles.length })}
+            <span aria-hidden> · </span>
+            {t("followers", { count: user.followersCount })}
+            <span aria-hidden> · </span>
+            {t("following", { count: user.followingCount })}
+            {user.dateCreated ? (
+              <>
+                <span aria-hidden> · </span>
+                {t("memberSince", { date: format.dateTime(new Date(user.dateCreated), { day: "numeric", month: "long", year: "numeric" }) })}
+              </>
+            ) : null}
           </p>
         </div>
-        {user.id === currentUserId ? (
+        {isOwnProfile ? (
           <Button asChild variant="outline" size="sm">
             <Link href="/profile">{t("accountSettings")}</Link>
           </Button>
-        ) : null}
+        ) : (
+          <div className="flex flex-wrap items-start gap-2">
+            <FollowButton following={user.isFollowing ?? false} action={followUserAction.bind(null, user.id)} />
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/chat?with=${user.id}`}>
+                <MessageSquare />
+                {t("sendMessage")}
+              </Link>
+            </Button>
+          </div>
+        )}
       </header>
 
       <div>
         <h2 className="title-section">{t("articlesHeading")}</h2>
         {articles.length === 0 ? (
-          <p className="py-16 text-center text-muted-foreground">{t("noArticles")}</p>
+          <EmptyState
+            message={isOwnProfile ? t("noOwnArticles") : t("noArticles")}
+            action={isOwnProfile ? { href: "/articles/create", label: t("createFirst") } : undefined}
+          />
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {articles.map((article) => (

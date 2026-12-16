@@ -4,9 +4,10 @@ import {
     addCommentAction,
     deleteCommentAction,
     editCommentAction,
-    loadCommentsAction,
     rateCommentAction,
 } from "@/app/actions/comments";
+import { commentContentSchema } from "@/lib/schemas";
+import { parseInput } from "@/lib/validation";
 import { applyVote, toggledVote, type Vote } from "@/lib/votes";
 import type { CommentItem, EditedComment } from "@/types/comments";
 import type { ErrorKey } from "@/types/errors";
@@ -46,15 +47,6 @@ export const buildCommentTree = (comments: CommentItem[]): CommentItem[] => {
     }
 
     return roots;
-};
-
-export const flattenComments = (comments: CommentItem[]): CommentItem[] =>
-    comments.flatMap(({ replies, ...comment }) => [comment, ...flattenComments(replies ?? [])]);
-
-export const mergeCommentPage = (tree: CommentItem[], page: CommentItem[]): CommentItem[] => {
-    const loaded = flattenComments(tree);
-    const known = new Set(loaded.map((comment) => comment.id));
-    return buildCommentTree([...loaded, ...page.filter((comment) => !known.has(comment.id))]);
 };
 
 export const countComments = (comments: CommentItem[]): number =>
@@ -170,10 +162,15 @@ export const createSubmitCommentHandler = ({
     isSubmitting,
     parentCommentId,
 }: SubmitCommentParams) => {
-        const trimmedContent = content.trim();
-        if (!trimmedContent || !canComment || isSubmitting) {
+        if (!canComment || isSubmitting) {
             return false;
         }
+        const parsed = parseInput(commentContentSchema, content, "emptyComment");
+        if (!parsed.ok) {
+            setError(parsed.error);
+            return false;
+        }
+        const trimmedContent = parsed.data;
 
         setIsSubmitting(true);
         setError(null);
@@ -211,11 +208,12 @@ type CreateEditCommentHandlerParams = {
 
 export const createEditCommentHandler = ({ setComments, setIsSaving, setError }: CreateEditCommentHandlerParams) =>
     async (commentId: string, content: string): Promise<boolean> => {
-        const trimmedContent = content.trim();
-        if (!trimmedContent) {
-            setError("emptyComment");
+        const parsed = parseInput(commentContentSchema, content, "emptyComment");
+        if (!parsed.ok) {
+            setError(parsed.error);
             return false;
         }
+        const trimmedContent = parsed.data;
 
         setIsSaving(true);
         setError(null);
@@ -267,33 +265,3 @@ export const createDeleteCommentHandler = ({
             setIsDeleting(false);
         }
     };
-
-type CreateLoadMoreCommentsHandlerParams = {
-    articleId: string;
-    nextPage: number;
-    setNextPage: Dispatch<SetStateAction<number>>;
-    setServerTotal: Dispatch<SetStateAction<number>>;
-    setComments: Dispatch<SetStateAction<CommentItem[]>>;
-    setDeletedCount: Dispatch<SetStateAction<number>>;
-    setIsLoadingMore: Dispatch<SetStateAction<boolean>>;
-    setError: Dispatch<SetStateAction<ErrorKey | null>>;
-};
-
-// shortcut: pages are offsets into the newest-first list, so comments added or deleted meanwhile can shift
-// one comment across a page boundary (duplicates are dropped, a skipped one appears after a reload).
-export const createLoadMoreCommentsHandler =
-    ({ articleId, nextPage, setNextPage, setServerTotal, setComments, setDeletedCount, setIsLoadingMore, setError }: CreateLoadMoreCommentsHandlerParams) =>
-        async () => {
-            setIsLoadingMore(true);
-            setError(null);
-            const result = await loadCommentsAction(articleId, nextPage).catch(() => null);
-            setIsLoadingMore(false);
-            if (!result?.ok) {
-                setError(result ? result.error : "loadCommentsFailed");
-                return;
-            }
-            setComments((current) => mergeCommentPage(current, result.data.comments));
-            setServerTotal(result.data.totalElements);
-            setDeletedCount(0);
-            setNextPage(nextPage + 1);
-        };

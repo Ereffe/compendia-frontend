@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { signIn } from "next-auth/react";
 
 import type { AuthMode } from "@/lib/auth";
-import { MIN_PASSWORD_LENGTH } from "@/lib/schemas";
+import { EMAIL_PATTERN, MIN_PASSWORD_LENGTH } from "@/lib/schemas";
 import type { LoginErrorKey } from "@/types/errors";
 
 export type { AuthMode } from "@/lib/auth";
@@ -14,6 +14,7 @@ type CreateHandleCredentialsSignInParams = {
     email: string;
     password: string;
     name: string;
+    acceptedTerms: boolean;
     isLoading: boolean;
     setError: Dispatch<SetStateAction<LoginError | null>>;
     setIsLoading: Dispatch<SetStateAction<boolean>>;
@@ -22,9 +23,7 @@ type CreateHandleCredentialsSignInParams = {
 
 export type LoginError = { key: LoginErrorKey; values?: Record<string, number> };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export const validateCredentials = (email: string, password: string, name: string, mode: AuthMode): LoginError | null => {
+export const validateCredentials = (email: string, password: string, name: string, mode: AuthMode, acceptedTerms: boolean): LoginError | null => {
     if (!email.trim() || !password || (mode === "register" && !name.trim())) {
         return { key: mode === "register" ? "missingFieldsRegister" : "missingFieldsLogin" };
     }
@@ -35,6 +34,10 @@ export const validateCredentials = (email: string, password: string, name: strin
 
     if (mode === "register" && password.length < MIN_PASSWORD_LENGTH) {
         return { key: "passwordTooShort", values: { min: MIN_PASSWORD_LENGTH } };
+    }
+
+    if (mode === "register" && !acceptedTerms) {
+        return { key: "termsNotAccepted" };
     }
 
     return null;
@@ -59,6 +62,7 @@ export const createHandleCredentialsSignIn =
         email,
         password,
         name,
+        acceptedTerms,
         isLoading,
         setError,
         setIsLoading,
@@ -71,7 +75,7 @@ export const createHandleCredentialsSignIn =
                 return;
             }
 
-            const validationError = validateCredentials(email, password, name, mode);
+            const validationError = validateCredentials(email, password, name, mode, acceptedTerms);
             if (validationError) {
                 setError(validationError);
                 return;
@@ -86,6 +90,7 @@ export const createHandleCredentialsSignIn =
                     name: name.trim(),
                     email: email.trim(),
                     password,
+                    termsAccepted: String(acceptedTerms),
                     callbackUrl: "/articles",
                     redirect: false,
                 });

@@ -1,5 +1,6 @@
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { redirect } from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { renderWithIntl } from "@/test/renderWithIntl";
@@ -16,6 +17,15 @@ afterEach(() => {
     cleanup();
     vi.clearAllMocks();
 });
+
+// What Next rejects a redirecting Server Action's promise with.
+const redirectError = (path: string) => {
+    try {
+        redirect(path);
+    } catch (error) {
+        return error;
+    }
+};
 
 describe("ArticleOwnerActions", () => {
     it("links to the edit page", () => {
@@ -39,6 +49,20 @@ describe("ArticleOwnerActions", () => {
         expect(deleteArticleAction).toHaveBeenCalledWith("abc123");
         expect(screen.getByRole("button", { name: /Usuwanie/ })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Anuluj" })).toBeDisabled();
+    });
+
+    it("shows no error while the action redirects after deleting", async () => {
+        const user = userEvent.setup();
+        deleteArticleAction.mockRejectedValue(redirectError("/articles?notice=articleDeleted"));
+
+        renderWithIntl(<ArticleOwnerActions articleId="abc123" />);
+
+        await user.click(screen.getByRole("button", { name: "Usuń" }));
+        await user.click(screen.getByRole("button", { name: "Usuń artykuł" }));
+
+        expect(deleteArticleAction).toHaveBeenCalledWith("abc123");
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Usuwanie/ })).toBeDisabled();
     });
 
     it("shows the error inside the dialog when deleting fails", async () => {

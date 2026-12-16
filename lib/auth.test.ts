@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authOptions } from "./auth";
 
-vi.mock("@/lib/config", () => ({ serverBackendUrl: "http://backend" }));
+vi.mock("@/lib/config", () => ({ serverBackendUrl: "https://backend" }));
 
 const fetchMock = vi.fn();
 
@@ -25,7 +25,7 @@ describe("authOptions", () => {
         await authOptions.events?.signOut?.({ token: { refreshToken: "r1" } as JWT, session: null as never });
 
         expect(fetchMock).toHaveBeenCalledWith(
-            "http://backend/auth/logout",
+            "https://backend/auth/logout",
             expect.objectContaining({ method: "POST", body: JSON.stringify({ refreshToken: "r1" }) }),
         );
     });
@@ -33,9 +33,18 @@ describe("authOptions", () => {
     it("reports a taken e-mail when registration answers 409", async () => {
         fetchMock.mockResolvedValue(new Response(null, { status: 409 }));
 
-        await expect(authorize({ mode: "register", name: "Ala", email: "a@b.pl", password: "secret123" })).rejects.toThrow(
-            "EmailTaken",
+        await expect(
+            authorize({ mode: "register", name: "Ala", email: "a@b.pl", password: "secret123", termsAccepted: "true" }),
+        ).rejects.toThrow("EmailTaken");
+        expect(fetchMock).toHaveBeenCalledWith(
+            "https://backend/auth/register",
+            expect.objectContaining({ body: JSON.stringify({ name: "Ala", email: "a@b.pl", password: "secret123", termsAccepted: true }) }),
         );
+    });
+
+    it("refuses to register without accepted terms", async () => {
+        await expect(authorize({ mode: "register", name: "Ala", email: "a@b.pl", password: "secret123" })).resolves.toBeNull();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("rejects wrong credentials without an error code", async () => {

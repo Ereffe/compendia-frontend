@@ -4,6 +4,7 @@ import type React from "react";
 import { createArticleAction, editArticleAction } from "@/app/actions/articles";
 import { startPdfImportAction } from "@/app/actions/pdfImport";
 import { type GraphNode, normalizeDoi } from "@/components/articles/articleGraph/articleGraphController";
+import { isNavigationError } from "@/lib/navigationError";
 import { COMPLEXITIES, TITLE_MAX_LENGTH } from "@/lib/schemas";
 import type { ArticleComplexity } from "@/types/articles";
 import type { ErrorKey } from "@/types/errors";
@@ -66,7 +67,8 @@ const startPdfImport = async ({
         }
         onSubmitStart?.();
         onPdfImportStarted?.(result.data.jobId);
-    } catch {
+    } catch (error) {
+        if (isNavigationError(error)) return;
         setError("pdfImportFailed");
         setIsSubmitting(false);
     }
@@ -187,7 +189,8 @@ const submitArticle = async ({
             setError(result.error);
             setIsSubmitting(false);
         }
-    } catch {
+    } catch (error) {
+        if (isNavigationError(error)) return;
         setError(editedArticle ? "editArticleFailed" : "createArticleFailed");
         setIsSubmitting(false);
     }

@@ -1,5 +1,5 @@
 {
-  "name": "compendia",
+  "name": "compedia",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "lint:sonar": "eslint --config eslint.sonar.config.mjs",
     "test": "vitest",
     "typecheck": "tsc --noEmit",
     "codegen": "graphql-codegen",
@@ -17,6 +18,7 @@
     "@apollo/client-integration-nextjs": "^0.14.5",
     "@base-ui/react": "^1.1.0",
     "@blobatar/react": "^2.7.0",
+    "@stomp/stompjs": "7.3.0",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.3.3",
     "@uiw/react-md-editor": "^4.1.0",
@@ -70,6 +72,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "eslint-plugin-sonarjs": "^4.2.2",
     "jsdom": "^29.1.1",
     "knip": "^6.40.0",
     "playwright-core": "^1.63.0",

@@ -1,5 +1,6 @@
+import { MessageSquare } from "lucide-react";
 import Link from "next/link";
-import { notFound, unstable_rethrow } from "next/navigation";
+import { notFound, redirect, unstable_rethrow } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import Markdown from "react-markdown";
 import "katex/dist/katex.min.css";
@@ -7,9 +8,11 @@ import "katex/dist/katex.min.css";
 import ArticleCitation from "@/components/articles/articleCitation";
 import ArticleComments from "@/components/articles/articleComments/articleComments";
 import ArticleOwnerActions from "@/components/articles/articleOwnerActions";
+import ArticleTags from "@/components/articles/articleTags";
 import ArticleRating from "@/components/articles/articleRating/articleRating";
 import ArticleReferences from "@/components/articles/articleReferences";
 import ArticleGraphContainer from "@/components/articles/articleGraph/ArticleGraphContainer";
+import PaginationControls from "@/components/paginationControls";
 import {
   articleRehypePlugins,
   articleRemarkPlugins,
@@ -19,8 +22,10 @@ import {
   type ArticleSection,
 } from "@/lib/articleContent";
 import { isValidArticleId } from "@/lib/articleId";
+import { COMMENT_SORT_VARIABLES, commentsHref, parseCommentSort, type CommentSort } from "@/lib/commentSort";
 import { siteUrl } from "@/lib/config";
 import { isNotFoundError } from "@/lib/graphqlErrors";
+import { parsePageParam } from "@/lib/pagination";
 import { authedQuery, getCurrentUserId, requireAccessToken } from "@/lib/server/session";
 import { ARTICLE_QUERY, articleDateFormat, COMMENTS_PAGE_SIZE, type GraphqlArticle } from "@/services/graphql/articles";
 import { mapGraphqlCommentToCommentItem } from "@/services/graphql/comments";
@@ -37,9 +42,15 @@ const proseClass = [
   "[&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1",
 ].join(" ");
 
-async function fetchArticle(id: string, accessToken: string): Promise<GraphqlArticle | null> {
+async function fetchArticle(
+  id: string,
+  accessToken: string,
+  sort: CommentSort,
+  commentsPage: number,
+): Promise<GraphqlArticle | null> {
   try {
-    return (await authedQuery(accessToken, ARTICLE_QUERY, { id, commentsPage: 0, commentsSize: COMMENTS_PAGE_SIZE })).article;
+    const variables = { id, commentsPage, commentsSize: COMMENTS_PAGE_SIZE, ...COMMENT_SORT_VARIABLES[sort] };
+    return (await authedQuery(accessToken, ARTICLE_QUERY, variables)).article;
   } catch (error) {
     unstable_rethrow(error);
     if (isNotFoundError(error)) {
@@ -49,19 +60,32 @@ async function fetchArticle(id: string, accessToken: string): Promise<GraphqlArt
   }
 }
 
-export default async function ArticlePage({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
+export default async function ArticlePage({
+  params,
+  searchParams,
+}: Readonly<{
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ comments?: string | string[]; commentsPage?: string | string[] }>;
+}>) {
   const { id } = await params;
+  const query = await searchParams;
+  const commentSort = parseCommentSort(query.comments);
+  const commentsPage = typeof query.commentsPage === "string" ? (parsePageParam(query.commentsPage) ?? 0) : 0;
   const accessToken = await requireAccessToken();
 
   if (!isValidArticleId(id)) {
     notFound();
   }
 
-  const [article, currentUserId] = await Promise.all([fetchArticle(id, accessToken), getCurrentUserId()]);
+  const [article, currentUserId] = await Promise.all([fetchArticle(id, accessToken, commentSort, commentsPage), getCurrentUserId()]);
   if (!article) {
     notFound();
   }
   const isAuthor = currentUserId !== null && article.author?.id === currentUserId;
+  const commentPages = Math.ceil(article.comments.totalElements / COMMENTS_PAGE_SIZE);
+  if (commentPages > 0 && commentsPage >= commentPages) {
+    redirect(commentsHref(article.id, commentSort, commentPages));
+  }
 
   const t = await getTranslations();
   const format = await getFormatter();
@@ -105,8 +129,21 @@ export default async function ArticlePage({ params }: Readonly<{ params: Promise
               <time dateTime={article.datePosted}>{format.dateTime(datePosted, articleDateFormat)}</time>
               <span aria-hidden>·</span>
               <span>{t("article.level", { level: t(`complexity.${article.complexity}`) })}</span>
+              {article.author && !isAuthor ? (
+                <>
+                  <span aria-hidden>·</span>
+                  <Link
+                    href={`/chat?with=${article.author.id}`}
+                    className="inline-flex items-center gap-1 text-link underline-offset-4 hover:underline"
+                  >
+                    <MessageSquare className="size-3.5" aria-hidden />
+                    {t("users.sendMessage")}
+                  </Link>
+                </>
+              ) : null}
             </p>
             {isAuthor ? <ArticleOwnerActions articleId={article.id} /> : null}
+            <ArticleTags articleId={article.id} tags={article.tags} isAuthor={isAuthor} />
           </header>
 
           {sections.length >= 3 ? (
@@ -152,12 +189,24 @@ export default async function ArticlePage({ params }: Readonly<{ params: Promise
           </div>
         </section>
 
-        <section className={sectionClass}>
+        <section id="comments" className={`${sectionClass} scroll-mt-6`}>
           <div className={readingColumn}>
             <ArticleComments
               articleId={article.id}
               initialComments={comments}
+              sort={commentSort}
               totalCount={article.comments.totalElements}
+              pagination={
+                commentPages > 1 ? (
+                  <PaginationControls
+                    className="mt-6"
+                    currentPage={commentsPage}
+                    totalPages={commentPages}
+                    hrefFor={(pageNumber) => `${commentsHref(article.id, commentSort, pageNumber)}#comments`}
+                    label={t("comments.pagination")}
+                  />
+                ) : null
+              }
             />
           </div>
         </section>

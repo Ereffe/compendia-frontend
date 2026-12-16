@@ -68,7 +68,7 @@ describe("createHandleImageFiles", () => {
         const { state, handle } = setup("Przed  po", { start: 6, end: 6 });
 
         const done = handle([png()]);
-        expect(state.content).toBe("Przed ![wykres](compendia-upload:k1) po");
+        expect(state.content).toBe("Przed ![wykres](compedia-upload:k1) po");
         expect(state.pending).toBe(1);
 
         finish({ ok: true, data: { assetId: ASSET_ID } });

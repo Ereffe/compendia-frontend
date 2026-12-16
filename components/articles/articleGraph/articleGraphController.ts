@@ -71,18 +71,6 @@ const nodeKind = (id: string, rootId: string, title: string | null | undefined):
     return title ? "cited" : "missing";
 };
 
-export const normalizeGraph = (data: GraphResponse | null): GraphResponse | null => {
-    if (!data) return null;
-    const nodes = data.scienceArticleGraph.nodes.map((node) => {
-        const doi = normalizeDoi(node.doi);
-        const title = node.title?.trim();
-        const hasTitle = Boolean(title) && title !== node.doi.trim() && normalizeDoi(title ?? "") !== doi;
-        return { ...node, doi, title: hasTitle ? title : null, url: `https://doi.org/${doi}` };
-    });
-    const edges = data.scienceArticleGraph.edges.map((edge) => ({ first: normalizeDoi(edge.first), second: normalizeDoi(edge.second) }));
-    return { scienceArticleGraph: { nodes, edges } };
-};
-
 export interface DoiRecord {
     node: GraphNode | null;
     references: string[];
@@ -102,7 +90,6 @@ export const buildCitationGraph = (
     records: ReadonlyMap<string, DoiRecord>,
     level: number,
     expanded: ReadonlySet<string> = new Set(),
-    fallbackNodes: ReadonlyMap<string, GraphNode> = new Map(),
 ): CitationGraph => {
     const rootId = toNodeId(rootDoi);
     const dois = new Map<string, string>([[rootId, rootDoi]]);
@@ -155,7 +142,7 @@ export const buildCitationGraph = (
     );
 
     const nodes = [...dois].flatMap(([id, doi]): GraphNode[] => {
-        const node = records.get(id)?.node ?? fallbackNodes.get(id);
+        const node = records.get(id)?.node;
         if (node) return [{ ...node, doi }];
         return id === rootId ? [{ doi, title: null }] : [];
     });
@@ -269,8 +256,7 @@ const circularMean = (angles: number[]): number | null => {
     return Math.hypot(x, y) < 1e-9 ? null : Math.atan2(y, x);
 };
 
-// Rings by depth; each ring is ordered by the mean angle of its neighbours on the adjacent ring so edges stay short.
-export const radialPositions = (elements: CytoscapeElement[]): Map<string, { x: number; y: number }> => {
+const indexElements = (elements: CytoscapeElement[]) => {
     const rings = new Map<number, string[]>();
     const depthOf = new Map<string, number>();
     const neighbours = new Map<string, string[]>();
@@ -284,6 +270,12 @@ export const radialPositions = (elements: CytoscapeElement[]): Map<string, { x: 
             rings.set(element.data.depth, [...(rings.get(element.data.depth) ?? []), element.data.id]);
         }
     }
+    return { rings, depthOf, neighbours };
+};
+
+// Rings by depth; each ring is ordered by the mean angle of its neighbours on the adjacent ring so edges stay short.
+export const radialPositions = (elements: CytoscapeElement[]): Map<string, { x: number; y: number }> => {
+    const { rings, depthOf, neighbours } = indexElements(elements);
 
     const depths = [...rings.keys()].filter((depth) => depth > 0).sort((a, b) => a - b);
     const angle = new Map<string, number>();
