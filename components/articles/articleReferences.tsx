@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ArticleReference } from "@/types/articles";
 
-export const SHOW_IN_GRAPH_EVENT = "compendia:show-in-graph";
+export const SHOW_IN_GRAPH_EVENT = "compedia:show-in-graph";
 
 export const showReferenceInGraph = (doi: string) =>
     globalThis.dispatchEvent(new CustomEvent<string>(SHOW_IN_GRAPH_EVENT, { detail: doi }));

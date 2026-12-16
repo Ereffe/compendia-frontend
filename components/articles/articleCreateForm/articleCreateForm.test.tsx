@@ -478,7 +478,7 @@ describe("ArticleCreateForm images", () => {
         await user.type(screen.getByLabelText("markdown-editor"), "Wstęp");
         await user.upload(screen.getByLabelText("Wstaw obraz"), png());
 
-        expect((screen.getByLabelText("markdown-editor") as HTMLTextAreaElement).value).toMatch(/^Wstęp!\[wykres\]\(compendia-upload:[a-z0-9]+\)$/);
+        expect((screen.getByLabelText("markdown-editor") as HTMLTextAreaElement).value).toMatch(/^Wstęp!\[wykres\]\(compedia-upload:[a-z0-9]+\)$/);
         expect(screen.getByText("Wysyłanie obrazu…")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Utwórz artykuł" })).toBeDisabled();
 

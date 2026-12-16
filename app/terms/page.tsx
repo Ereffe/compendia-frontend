@@ -6,7 +6,7 @@ import TermsContent from "@/components/terms/termsContent";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("terms");
-  return { title: `${t("title")} · Compendia`, description: t("description") };
+  return { title: `${t("title")} · Compedia`, description: t("description") };
 }
 
 export default function TermsPage() {

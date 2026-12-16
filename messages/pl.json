@@ -3,7 +3,7 @@
     "description": "Artykuły edukacyjne i naukowe z bibliografią DOI i grafem cytowań."
   },
   "common": {
-    "brand": "Compendia",
+    "brand": "Compedia",
     "backToArticles": "Wróć do artykułów",
     "backToHome": "Wróć na stronę główną",
     "goToArticles": "Przejdź do artykułów",
@@ -82,7 +82,7 @@
   },
   "landing": {
     "title": "Artykuły do nauki, ze źródłami na wierzchu.",
-    "subtitle": "Compendia to miejsce, w którym studenci i wykładowcy publikują notatki, wyjaśnienia i komentarze do publikacji naukowych. Źródła podajesz numerem DOI, a Compendia pokazuje, co one same cytują.",
+    "subtitle": "Compedia to miejsce, w którym studenci i wykładowcy publikują notatki, wyjaśnienia i komentarze do publikacji naukowych. Źródła podajesz numerem DOI, a Compedia pokazuje, co one same cytują.",
     "sessionExpired": "Twoja sesja wygasła. Zaloguj się ponownie.",
     "recent": "Ostatnio opublikowane",
     "recentHint": "Zaloguj się, aby przeczytać całe artykuły."
@@ -96,7 +96,7 @@
     "email": "E-mail",
     "emailPlaceholder": "student@uczelnia.edu",
     "password": "Hasło",
-    "modalTitle": "Zaloguj się do Compendia",
+    "modalTitle": "Zaloguj się do Compedia",
     "modalDescription": "Zaloguj się, aby kontynuować.",
     "switch": {
       "login": "Masz już konto?",
@@ -119,16 +119,16 @@
   },
   "terms": {
     "title": "Regulamin serwisu",
-    "description": "Zasady korzystania z Compendia: konto, publikowanie artykułów, komentarze, prawa autorskie, dane osobowe i zgłaszanie treści.",
+    "description": "Zasady korzystania z Compedia: konto, publikowanie artykułów, komentarze, prawa autorskie, dane osobowe i zgłaszanie treści.",
     "effective": "Obowiązuje od 11 października 2026 r.",
     "sections": [
       {
         "title": "Postanowienia ogólne",
         "body": [
-          "Niniejszy regulamin określa zasady korzystania z serwisu internetowego Compendia, rodzaje i zakres usług świadczonych drogą elektroniczną, warunki zawierania i rozwiązywania umów o świadczenie tych usług oraz tryb postępowania reklamacyjnego. Regulamin jest regulaminem w rozumieniu art. 8 ustawy z dnia 18 lipca 2002 r. o świadczeniu usług drogą elektroniczną.",
+          "Niniejszy regulamin określa zasady korzystania z serwisu internetowego Compedia, rodzaje i zakres usług świadczonych drogą elektroniczną, warunki zawierania i rozwiązywania umów o świadczenie tych usług oraz tryb postępowania reklamacyjnego. Regulamin jest regulaminem w rozumieniu art. 8 ustawy z dnia 18 lipca 2002 r. o świadczeniu usług drogą elektroniczną.",
           "Użyte w regulaminie pojęcia oznaczają:",
           [
-            "Serwis – platforma internetowa Compendia służąca do publikowania, czytania i omawiania artykułów edukacyjnych i naukowych, wraz z grafem cytowań publikacji naukowych;",
+            "Serwis – platforma internetowa Compedia służąca do publikowania, czytania i omawiania artykułów edukacyjnych i naukowych, wraz z grafem cytowań publikacji naukowych;",
             "Operator – podmiot prowadzący Serwis, wskazany w § 2;",
             "Użytkownik – osoba fizyczna, która korzysta z Serwisu, w tym osoba niezalogowana przeglądająca jego publiczne części;",
             "Konto – indywidualny, chroniony hasłem dostęp do funkcji Serwisu, zakładany podczas rejestracji;",

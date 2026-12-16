@@ -62,7 +62,7 @@ describe("Header", () => {
     it("renders navigation links and an account link when the user has access", () => {
         renderWithIntl(<Header />);
 
-        expect(screen.getByRole("link", { name: "Compendia" })).toHaveAttribute("href", "/articles");
+        expect(screen.getByRole("link", { name: "Compedia" })).toHaveAttribute("href", "/articles");
         expect(screen.getByRole("link", { name: "Wszystkie artykuły" })).toHaveAttribute("href", "/all-articles/1");
         expect(screen.getByRole("link", { name: "Stwórz artykuł" })).toHaveAttribute("href", "/articles/create");
         expect(screen.getByTestId("theme-toggle")).toBeInTheDocument();
@@ -79,7 +79,7 @@ describe("Header", () => {
             "href",
             "/notifications",
         );
-        globalThis.dispatchEvent(new Event("compendia:notifications-read"));
+        globalThis.dispatchEvent(new Event("compedia:notifications-read"));
         expect(await screen.findAllByRole("link", { name: "Powiadomienia" })).toHaveLength(2);
     });
 

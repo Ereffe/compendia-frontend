@@ -43,7 +43,7 @@ export default async function Home({
     <>
       <div className="border-b border-border">
         <div className="container-page flex h-14 items-center justify-between gap-4 sm:h-16">
-          <p className="font-serif text-xl font-medium tracking-[-0.01em]">Compendia</p>
+          <p className="font-serif text-xl font-medium tracking-[-0.01em]">Compedia</p>
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
             <ThemeToggle />

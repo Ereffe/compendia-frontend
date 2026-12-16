@@ -5,9 +5,9 @@ import { backendAssetPath } from "@/lib/articleContent";
 import { imageAltText, validateImageFile } from "@/lib/imageFile";
 import type { ErrorKey } from "@/types/errors";
 
-const UPLOAD_SCHEME = "compendia-upload:";
+const UPLOAD_SCHEME = "compedia-upload:";
 
-const PLACEHOLDER = /!\[[^\]\n]*\]\(compendia-upload:[a-z0-9]+\)/g;
+const PLACEHOLDER = /!\[[^\]\n]*\]\(compedia-upload:[a-z0-9]+\)/g;
 
 export const uploadPlaceholder = (alt: string, key: string) => `![${alt}](${UPLOAD_SCHEME}${key})`;
 

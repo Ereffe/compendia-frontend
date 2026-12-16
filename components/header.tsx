@@ -96,7 +96,7 @@ export default function Header() {
       <nav aria-label={t("navigation")} className="container-page flex h-14 items-center justify-between gap-6 sm:h-16">
         <div className="flex items-baseline gap-8">
           <Link href="/articles" className="font-serif text-xl font-medium tracking-[-0.01em] text-foreground">
-            Compendia
+            Compedia
           </Link>
           <div className="hidden items-baseline gap-6 md:flex">
             {navLinks.map((link) => (
@@ -146,7 +146,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent id="mobile-menu" side="right" className="w-[min(20rem,85vw)] gap-0" closeLabel={tCommon("close")}>
               <SheetHeader className="border-b border-border">
-                <SheetTitle className="font-serif text-xl font-medium">Compendia</SheetTitle>
+                <SheetTitle className="font-serif text-xl font-medium">Compedia</SheetTitle>
                 <SheetDescription className={cn(!userName && "sr-only")}>{userName ?? t("menu")}</SheetDescription>
               </SheetHeader>
 

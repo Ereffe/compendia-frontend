@@ -3,7 +3,7 @@
     "description": "Educational and scientific articles with DOI references and a citation graph."
   },
   "common": {
-    "brand": "Compendia",
+    "brand": "Compedia",
     "backToArticles": "Back to articles",
     "backToHome": "Back to home page",
     "goToArticles": "Go to articles",
@@ -82,7 +82,7 @@
   },
   "landing": {
     "title": "Articles for learning, with their sources in plain view.",
-    "subtitle": "Compendia is where students and lecturers publish notes, explanations and commentary on scientific papers. Cite sources by DOI, and Compendia shows what they cite in turn.",
+    "subtitle": "Compedia is where students and lecturers publish notes, explanations and commentary on scientific papers. Cite sources by DOI, and Compedia shows what they cite in turn.",
     "sessionExpired": "Your session has expired. Please sign in again.",
     "recent": "Recently published",
     "recentHint": "Sign in to read the full articles."
@@ -96,7 +96,7 @@
     "email": "E-mail",
     "emailPlaceholder": "student@university.edu",
     "password": "Password",
-    "modalTitle": "Sign in to Compendia",
+    "modalTitle": "Sign in to Compedia",
     "modalDescription": "Sign in to continue.",
     "switch": {
       "login": "Already have an account?",
@@ -119,16 +119,16 @@
   },
   "terms": {
     "title": "Terms of service",
-    "description": "The rules for using Compendia: your account, publishing articles, comments, copyright, personal data and reporting content.",
+    "description": "The rules for using Compedia: your account, publishing articles, comments, copyright, personal data and reporting content.",
     "effective": "Effective from 11 October 2026.",
     "sections": [
       {
         "title": "General provisions",
         "body": [
-          "These terms set out the rules for using the Compendia website, the types and scope of services provided electronically, the conditions for entering into and terminating agreements for those services, and the complaint procedure. They are terms and conditions within the meaning of Article 8 of the Polish Act of 18 July 2002 on Providing Services by Electronic Means.",
+          "These terms set out the rules for using the Compedia website, the types and scope of services provided electronically, the conditions for entering into and terminating agreements for those services, and the complaint procedure. They are terms and conditions within the meaning of Article 8 of the Polish Act of 18 July 2002 on Providing Services by Electronic Means.",
           "In these terms:",
           [
-            "Service means the Compendia online platform for publishing, reading and discussing educational and scientific articles, including the citation graph of scientific publications;",
+            "Service means the Compedia online platform for publishing, reading and discussing educational and scientific articles, including the citation graph of scientific publications;",
             "Operator means the entity running the Service, identified in § 2;",
             "User means a natural person using the Service, including a person who browses its public parts without signing in;",
             "Account means individual, password-protected access to the Service's features, created at sign-up;",

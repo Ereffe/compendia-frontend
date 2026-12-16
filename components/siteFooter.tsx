@@ -8,7 +8,7 @@ export default function SiteFooter({ className = "" }: Readonly<{ className?: st
     <footer className={`mt-12 border-t border-border ${className}`}>
       <div className="container-page flex flex-col gap-2 py-6 text-sm text-muted-foreground sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
         <p>
-          <span className="font-serif text-base text-foreground">Compendia</span>
+          <span className="font-serif text-base text-foreground">Compedia</span>
           <span aria-hidden> · </span>
           {t("tagline")}
         </p>

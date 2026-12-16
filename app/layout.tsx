@@ -31,7 +31,7 @@ const sourceSerif = Source_Serif_4({
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
   return {
-    title: "Compendia",
+    title: "Compedia",
     description: t("description"),
   };
 }

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ErrorKey } from "@/types/errors";
 
-export const NOTIFICATIONS_READ_EVENT = "compendia:notifications-read";
+export const NOTIFICATIONS_READ_EVENT = "compedia:notifications-read";
 
 const announceRead = () => globalThis.dispatchEvent(new Event(NOTIFICATIONS_READ_EVENT));
 
